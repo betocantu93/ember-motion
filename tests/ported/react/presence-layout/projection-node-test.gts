@@ -232,8 +232,13 @@ module('ported | react | layout animation clocks', function (hooks) {
     a.toggle();
     b.toggle();
     await settled();
-    // Wait on progress rather than wall-clock time, which a busy CPU skews.
-    await until(() => translateX('b') > -150);
+    // Wait on progress rather than wall-clock time, which a busy CPU skews. b's box narrows as it moves, so its centre
+    // (what the transform measures) starts 100px back, not 200: wait until it's a quarter of the way, so that a has
+    // moved too and turning it back starts an animation of its own.
+    await until(() => {
+      const x = translateX('b');
+      return projectionOf(el('b'))?.currentAnimation && x < 0 && x > -75;
+    });
     const animB = projectionOf(el('b'))!.currentAnimation as unknown as {
       parent?: unknown;
       state: string;

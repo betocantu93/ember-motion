@@ -44,7 +44,7 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile && pnpm --dir docs install --frozen-lockfile --ignore-workspace
       - name: Install Playwright Chromium
-        run: pnpm dlx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
       - name: Check live examples
         run: pnpm docs:check
       - name: Build docs
