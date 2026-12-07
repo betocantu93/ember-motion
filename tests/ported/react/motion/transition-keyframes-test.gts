@@ -6,7 +6,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, settled } from '@ember/test-helpers';
 import { hash } from '@ember/helper';
-import { trackedObject } from '@ember/reactive/collections';
+import { trackedObject } from '../../../helpers/tracked-object.ts';
 import { motion, MotionGlobalConfig, motionValue } from 'ember-motion';
 import { checkVariantsDidChange } from 'motion-dom';
 import {

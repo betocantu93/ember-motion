@@ -40,7 +40,7 @@ import { motion } from 'ember-motion';
 
 | Requirement      | Version                                                                 |
 | ---------------- | ----------------------------------------------------------------------- |
-| `ember-source`   | 5.x or newer                                                             |
+| `ember-source`   | 6.4 or newer                                                             |
 | Template format  | `.gjs` / `.gts` (template tag) for `<motion.*>` components              |
 | Build            | Vite with Embroider, Embroider + webpack, or classic with `ember-auto-import` v2 |
 | Browsers         | Any browser Ember supports                                               |

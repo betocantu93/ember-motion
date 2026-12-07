@@ -10,7 +10,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, settled } from '@ember/test-helpers';
 import { hash } from '@ember/helper';
 import { on } from '@ember/modifier';
-import { trackedObject } from '@ember/reactive/collections';
+import { trackedObject } from '../../../helpers/tracked-object.ts';
 import { createRef, motion, Motion } from 'ember-motion';
 import { byTestId, spy, wait } from './-utils.ts';
 

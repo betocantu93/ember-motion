@@ -1103,11 +1103,13 @@ body {
   background: var(--vp-c-brand-soft);
 }
 
-/* API tables: the first column is the prop name */
-.vp-doc td:first-child {
-  white-space: nowrap;
+/* Code in a table wraps at its spaces, and a long name breaks only when nothing else fits: a table that can't
+   wrap grows past its column, under the page outline. */
+.vp-doc td code {
+  overflow-wrap: anywhere;
 }
 
+/* API tables: the first column is the prop name */
 .vp-doc td:first-child code {
   font-weight: 600;
   background: transparent;
@@ -1116,7 +1118,6 @@ body {
 }
 
 .vp-doc td:not(:first-child) code {
-  white-space: nowrap;
   color: var(--vp-c-text-1);
   background: var(--vp-c-default-soft);
   font-size: 12.5px;
