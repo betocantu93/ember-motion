@@ -137,11 +137,32 @@ By default, children that are present when `<AnimatePresence>` first renders pla
 
 A child with `@layoutId` hands its position over to the next element that mounts with the same `@layoutId`. If the old element is exiting inside `<AnimatePresence>`, it stays in the DOM until the new one has finished animating from it. See [Layout animations](./layout-animations.md#shared-layout-animations).
 
+## Custom exits in JavaScript
+
+To run an exit that isn't a motion element's `@exit` (a `useAnimate` sequence, a canvas effect, a fetch), use [`usePresence`](/docs/use-presence). It returns a handle you put on an element as a modifier; its `onExit` callback runs when that element's block is removed, and the block stays until the callback's promise settles.
+
+```gjs
+import Component from '@glimmer/component';
+import { animate, usePresence } from 'ember-motion';
+
+export default class Note extends Component {
+  presence = usePresence({
+    onExit: (element) => animate(element, { opacity: 0, filter: 'blur(8px)' }).finished,
+  });
+
+  <template><p {{this.presence}}>{{yield}}</p></template>
+}
+```
+
+## Nested presences
+
+By default, a nested `<AnimatePresence>` that is removed along with its parent's child doesn't animate its own children out: only the outer exit plays. Set `@propagate={{true}}` on the inner one and its children's exits run as well.
+
 ## Differences from React
 
 - There is no `key` prop. Presence children are the blocks of `{{#if}}` and `{{#each}}` (see [Keys](#keys)).
 - Several children can share a single `<AnimatePresence>`, just as in React: each block exits on its own.
-- Exiting elements get the `data-motion-exiting` attribute and `pointer-events: none`, so they don't intercept clicks while they leave. In `wait` mode, children waiting to enter get `data-motion-waiting`.
+- Exiting elements get the `data-motion-exiting` and `inert` attributes, so they can't be clicked or focused while they leave. In `wait` mode, children waiting to enter get `data-motion-waiting`.
 
 ## Props
 
@@ -153,3 +174,4 @@ A child with `@layoutId` hands its position over to the next element that mounts
 | `@onExitComplete` | `() => void`                      |          | Called when every exiting child has been removed.                                      |
 | `@anchorX`        | `"left" \| "right"`               | `"left"` | `popLayout` only: the side a popped element is pinned to horizontally.                 |
 | `@anchorY`        | `"top" \| "bottom"`               | `"top"`  | `popLayout` only: the side a popped element is pinned to vertically.                   |
+| `@propagate`      | `boolean`                         | `false`  | When an ancestor `<AnimatePresence>` removes this one, play this one's exits too.      |
