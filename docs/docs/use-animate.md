@@ -128,10 +128,10 @@ For exit animations that run when the parent removes the element, without the el
 
 ### Reduced motion
 
-If the device is set to reduce motion when the component is created, the scoped `animate` skips transform and layout animations, jumping straight to their end, while opacity and colour still animate.
+When motion is reduced (a surrounding `<MotionConfig @reducedMotion="always">`, or `"user"` on a device set to reduce motion), the scoped `animate` skips transform and layout animations, jumping straight to their end, while opacity and colour still animate.
 
-::: warning Not yet supported
-In Motion for React, `useAnimate` also follows the `reducedMotion` and `skipAnimations` settings of the nearest `MotionConfig`. In ember-motion it only reads the device setting; `<MotionConfig>` doesn't affect it yet.
+::: tip
+As in React, the scoped `animate` follows the `@reducedMotion` and `@skipAnimations` of the nearest `<MotionConfig>` around the scope element, read each time you call it.
 :::
 
 ## Arguments

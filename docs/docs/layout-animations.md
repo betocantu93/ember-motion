@@ -165,9 +165,6 @@ For layout elements inside a `position: fixed` or `sticky` container, add `@layo
 </motion.header>
 ```
 
-::: warning
-`@layoutScroll` and `@layoutRoot` currently only take effect on an element that also takes part in layout itself (it has `@layout`, `@layoutId` or `@drag`). See the note in [Troubleshooting](#troubleshooting).
-:::
 
 ## Callbacks
 
@@ -198,7 +195,7 @@ For layout elements inside a `position: fixed` or `sticky` container, add `@layo
 
 **Border radius or shadow distorts.** Set them with `@style` instead of only CSS, so Motion can correct them.
 
-**Elements inside a scroll container animate from the wrong place.** Add `@layoutScroll` to the scrolling element. If that element doesn't animate its own layout, this isn't yet supported: ember-motion only creates the layout node `@layoutScroll` needs on elements with `@layout`, `@layoutId` or `@drag`.
+**Elements inside a scroll container animate from the wrong place.** Add `@layoutScroll` to the scrolling element.
 
 **Shared elements in different components clash.** Namespace them with `<LayoutGroup @id>`.
 

@@ -65,7 +65,7 @@ const done = () => console.log('done');
 | `<LayoutGroup>`                          | `<LayoutGroup>`                                | `@id`, `@inherit`. |
 | `<MotionConfig>`                         | `<MotionConfig>`                               | `@transition`, `@reducedMotion`, `@skipAnimations`, `@transformPagePoint`, `@nonce`. |
 | `<motion.span>{motionValue}</motion.span>` | `<MotionText @value={{this.value}} />`        | Renders a motion value as text without re-rendering. |
-| `<Reorder.Group>` / `<Reorder.Item>`     | Not yet supported                              | Build reorderable lists with `@drag` and `@layout`; see [Reorder](/docs/reorder). |
+| `<Reorder.Group>` / `<Reorder.Item>`     | `<Reorder.Group>` / `<Reorder.Item>`           | `@values`, `@onReorder`, `@axis`, `@as`; items take `@value`. See [Reorder](/docs/reorder). |
 | `<LazyMotion>` / `m`                     | Not needed                                     | Features load on demand and bundlers tree-shake by entry point. |
 
 ## Props → named args
@@ -124,7 +124,7 @@ React hooks become plain functions you call in class fields. Those that subscrib
 | `useReducedMotion()`                     | `useReducedMotion(this)` → `.current`                |
 | `useCycle(a, b, c)`                      | `useCycle(a, b, c)` → `.current`, `.cycle()`         |
 | Re-render on a motion value change       | `trackedValue(this, this.x)` → `.current` is tracked |
-| `usePresence`, `useIsPresent`, `usePresenceData` | Not yet supported. Use `@onExitComplete` or the `exit` of the elements inside. |
+| `usePresence`, `useIsPresent`, `usePresenceData` | Same names; the handle they return is a modifier: `<div {{this.presence}}>`. See [usePresence](/docs/use-presence). |
 | `useWillChange`, `useDomEvent`, `useReducedMotionConfig` | Not yet supported. |
 
 The vanilla JavaScript API (`animate`, `scroll`, `inView`, `hover`, `press`, `stagger`, `spring`, `motionValue`, `transform`, `mix`, `frame` …) is re-exported from `ember-motion` unchanged.

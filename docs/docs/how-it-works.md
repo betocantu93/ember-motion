@@ -75,7 +75,7 @@ These follow from the design above:
 
 - **Providers must be DOM ancestors.** Context is found by walking the DOM, so content rendered elsewhere with `{{#in-element}}` (or a portal addon) doesn't see the `<MotionConfig>`, `<AnimatePresence>` or `<LayoutGroup>` it was written inside. Wrap the portalled content in its own provider.
 - **Only direct children exit.** As in React, `<AnimatePresence>` animates the top-level nodes of its block as they're removed. An element removed from deeper inside a child that stays rendered disappears immediately.
-- **Configuration is read on creation.** `<MotionConfig>` values like `@reducedMotion` and `@skipAnimations` are read when an element is set up. Changing them doesn't affect elements already rendered.
+- **Some configuration is read on creation.** A `<MotionConfig>`'s `@transition` and `@transformPagePoint` reach rendered elements when they change, but `@reducedMotion` and `@skipAnimations` are read when an element is set up, as in React.
 - **Layout changes are detected in the run loop.** A layout animation runs when the change happens during an Ember render. Changes made outside Ember, like a CSS class toggled with plain DOM code or a window resize, aren't snapshotted beforehand and won't animate.
 - **No server-rendered initial styles.** Modifiers don't run during FastBoot rendering, so `@initial` styles aren't in server-rendered HTML; they're applied when the app boots in the browser, before its first paint.
 - **Animations aren't test waiters.** `settled()` doesn't wait for animations to finish. See [Testing](/docs/testing).

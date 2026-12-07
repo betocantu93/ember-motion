@@ -65,10 +65,10 @@ Springs can follow derived values too: `useSpring(useTransform(...))` is a commo
 
 ### Lifetime
 
-Like [`useTransform`](/docs/use-transform), `useSpring` takes no owner. It stops following when the value it follows is destroyed, so give that value an owner (`useMotionValue(0, this)`). A standalone spring can be stopped with `.destroy()`.
+Pass an owner as the third argument (`useSpring(this.x, { stiffness: 300 }, this)`) and the spring stops following when the owner is destroyed. Without one, it stops when the value it follows is destroyed, or when you call `.destroy()`.
 
 ::: info
-To follow a value with a tween or inertia instead of a spring, use `followValue(source, transition)` from the [vanilla API](/docs/motion-value-vanilla). It also accepts `skipInitialAnimation: true`, which jumps on the first change instead of animating, handy when a scroll position is restored on page load.
+`useSpring` also accepts `skipInitialAnimation: true`, which jumps on the first change instead of animating, handy when a scroll position is restored on page load. To follow a value with a tween or inertia instead of a spring, use `useFollowValue(source, transition, owner?)`, which takes any transition.
 :::
 
 ## Options

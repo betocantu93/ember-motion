@@ -130,26 +130,18 @@ Their option objects are exported as `UseScrollOptions` and `UseInViewOptions`, 
 
 Glint 2 type-checks strict-mode templates (`.gts`), which is what the examples in these docs use.
 
-::: warning Not yet supported
-ember-motion doesn't populate a template registry for classic `.hbs` templates (loose mode), and doesn't add re-exports to your app's `components` and `modifiers` folders. To use it from `.hbs` files, re-export what you need from your app (for instance `app/components/motion.ts` with `export { Motion as default } from 'ember-motion';`) and, with Glint 1, declare the registry entries yourself:
+For classic `.hbs` templates (loose mode), ember-motion ships a template registry with its components and the `{{motion}}` modifier. Merge it into your app's registry:
 
 ```ts
 // types/glint.d.ts
-import type { Motion, AnimatePresence, MotionConfig, LayoutGroup, MotionText } from 'ember-motion';
+import type EmberMotionRegistry from 'ember-motion/template-registry';
 
 declare module '@glint/environment-ember-loose/registry' {
-  export default interface Registry {
-    Motion: typeof Motion;
-    AnimatePresence: typeof AnimatePresence;
-    MotionConfig: typeof MotionConfig;
-    LayoutGroup: typeof LayoutGroup;
-    MotionText: typeof MotionText;
-  }
+  export default interface Registry extends EmberMotionRegistry {}
 }
 ```
 
-The `<motion.div>` namespace syntax needs strict mode; in `.hbs`, use `<Motion @tag="div">`.
-:::
+The addon doesn't add re-exports to your app's `components` and `modifiers` folders, so to use the components from `.hbs` files, re-export the ones you need (for instance `app/components/motion.ts` with `export { Motion as default } from 'ember-motion';`). Dotted names like `<motion.div>` need strict mode; in loose mode use `<Motion @tag="div">`.
 
 ## Related
 

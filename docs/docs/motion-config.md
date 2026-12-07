@@ -62,7 +62,7 @@ When motion is reduced, transform and layout animations are disabled: those valu
 
 </EmberDemo>
 
-Without a `@reducedMotion` (or outside any `<MotionConfig>`), ember-motion follows the device setting, as `"user"` does. Note this differs from Motion for React, whose default is `"never"`; set `@reducedMotion="never"` to match it. For finer control, read the setting yourself with [`useReducedMotion`](/docs/use-reduced-motion) and choose different animations. See also the [Accessibility guide](/docs/accessibility).
+Without a `@reducedMotion` (or outside any `<MotionConfig>`), the default is `"never"`, as in Motion for React: animations play in full whatever the device setting. Set `@reducedMotion="user"` near the root of your app to respect it. For finer control, read the setting yourself with [`useReducedMotion`](/docs/use-reduced-motion) and choose different animations. See also the [Accessibility guide](/docs/accessibility).
 
 ## Skipping animations
 
@@ -108,7 +108,7 @@ transformPoint = ({ x, y }) => ({ x: x / 0.5, y: y / 0.5 });
 | Name | Type | Default | Description |
 | ---- | ---- | ------- | ----------- |
 | `@transition` | `Transition` | | Default transition for every element inside. |
-| `@reducedMotion` | `"never" \| "user" \| "always"` | Follows the device | How to respect reduced motion. |
+| `@reducedMotion` | `"never" \| "user" \| "always"` | `"never"` | How to respect reduced motion. |
 | `@skipAnimations` | `boolean` | `false` | Jump every animation straight to its target. |
 | `@transformPagePoint` | `({ x, y }) => { x, y }` | | Transform pointer points for drag and pan. |
 | `@nonce` | `string` | | CSP nonce for styles ember-motion injects (currently none). |
