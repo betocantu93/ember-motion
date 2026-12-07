@@ -1,9 +1,15 @@
 {
   "name": "ember-motion",
   "version": "0.0.0",
-  "description": "The default blueprint for Embroider v2 addons.",
+  "description": "Motion for Ember: production-grade animations with components, modifiers, gestures, layout and scroll animations, powered by the Motion engine.",
   "keywords": [
-    "ember-addon"
+    "ember-addon",
+    "animation",
+    "motion",
+    "framer-motion",
+    "gestures",
+    "layout-animation",
+    "spring"
   ],
   "repository": "",
   "license": "MIT",
@@ -41,7 +47,11 @@
     "lint:types": "ember-tsc --noEmit",
     "prepack": "rollup --config",
     "start": "vite dev",
-    "test": "vite build --mode=development --out-dir dist-tests && testem --file testem.cjs ci --port 0"
+    "test": "vite build --mode=development --out-dir dist-tests && testem --file testem.cjs ci --port 0",
+    "docs:demos": "vite build --config vite.demos.config.mjs",
+    "docs:check": "node scripts/check-demos.mjs",
+    "docs:dev": "concurrently -n demos,docs \"vite build --config vite.demos.config.mjs --watch\" \"pnpm --dir docs dev\"",
+    "docs:build": "pnpm docs:demos && pnpm --dir docs build"
   },
   "dependencies": {
     "@embroider/addon-shim": "^1.11.0",
