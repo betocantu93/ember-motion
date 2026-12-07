@@ -1,9 +1,11 @@
 name: Release
 
 # Push a tag like v0.1.1 (`pnpm version patch && git push --follow-tags`)
-# and this publishes that version to npm. It signs in with npm's trusted
+# and this stages that version on npm. It signs in with npm's trusted
 # publishing (OIDC), so the repo holds no npm token, and npm records where
-# each version was built.
+# each version was built. A staged version goes live once a maintainer
+# approves it with 2FA: `npm stage approve <id>`, or the package's Staged
+# Packages tab on npmjs.com.
 on:
   push:
     tags:
@@ -39,6 +41,9 @@ jobs:
             echo "Tag $GITHUB_REF_NAME doesn't match package.json version $version" >&2
             exit 1
           fi
+      - name: Update npm
+        # `npm stage` needs npm 11.15.0 or newer.
+        run: npm install -g npm@^11.15.0
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
       - name: Lint
@@ -47,11 +52,11 @@ jobs:
         run: pnpm test
       - name: Check the package
         run: pnpm lint:publish
-      - name: Publish
+      - name: Stage on npm
         # Versions with a prerelease part (0.2.0-beta.1) go to the "next" tag.
         run: |
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
-            npm publish --access public --tag next
+            npm stage publish --access public --tag next
           else
-            npm publish --access public
+            npm stage publish --access public
           fi
