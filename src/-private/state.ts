@@ -65,6 +65,23 @@ export function snapshotValue(value: unknown, depth = 0): unknown {
   return value;
 }
 
+/**
+ * Whether `next` has a motion value (in `style` or at the top level) that
+ * `prev` doesn't have under the same key.
+ */
+function hasNewMotionValues(prev: Props | undefined, next: Props) {
+  const changed = (a: Record<string, unknown> = {}, b: Record<string, unknown> = {}) => {
+    for (const key in b) {
+      if (isMotionValue(b[key]) && b[key] !== a[key]) return true;
+    }
+    return false;
+  };
+  return (
+    changed(prev?.style as Record<string, unknown>, next.style as Record<string, unknown>) ||
+    changed(prev, next)
+  );
+}
+
 function depthOf(node: Node) {
   let depth = 0;
   let current: Node | null = node;
@@ -261,12 +278,42 @@ export class MotionState {
       skipAnimations: this.config.skipAnimations,
     };
 
+    /**
+     * The VisualElement constructor sets each motion value in props to its
+     * latest value. React builds the VisualElement while rendering, before
+     * effects can change those values; here it's built after the render, so
+     * a value that already holds its latest value (e.g. a `useSpring` whose
+     * source changed during render) mustn't be set again: setting a
+     * following value retargets its animation. Hold those keys back.
+     */
+    const scrape = isSVG ? scrapeSVGMotionValuesFromProps : scrapeHTMLMotionValuesFromProps;
+    const motionValues = scrape(props as never, {} as never) as Record<string, unknown>;
+    const heldBack: ResolvedValues = {};
+    for (const key in motionValues) {
+      const value = motionValues[key];
+      if (isMotionValue(value) && latestValues[key] === value.get()) {
+        heldBack[key] = latestValues[key]!;
+        delete latestValues[key];
+      }
+    }
+
     const visualElement = (isSVG
       ? new SVGVisualElement(options as never)
       : new HTMLVisualElement(options as never, {
           allowProjection: true,
         } as never)) as unknown as VisualElement<HTMLElement | SVGElement>;
 
+    Object.assign(visualElement.latestValues, heldBack);
+    // The constructor also snapshots latestValues as the base values that
+    // gestures and removed animation props return to.
+    const ve = visualElement as unknown as {
+      baseTarget: ResolvedValues;
+      initialValues: ResolvedValues;
+    };
+    Object.assign(ve.baseTarget, heldBack);
+    if (props.initial) {
+      for (const key in heldBack) if (!(key in ve.initialValues)) ve.initialValues[key] = heldBack[key]!;
+    }
     this.visualElement = visualElement;
 
     if (props.layout || props.layoutId !== undefined || props.drag) {
@@ -356,6 +403,7 @@ export class MotionState {
 
     // `<MotionConfig>` args may have changed (the modifier consumes them).
     this.config = mergeConfigs(this.configBlocks.map((block) => block.value));
+    const prevProps = this.props;
     const props = (this.props = this.buildProps(this.rawProps));
     const previousTreeKey = this.treeKey;
     this.treeKey = treeKeyOf(this.treeVariants);
@@ -374,6 +422,13 @@ export class MotionState {
     }
 
     visualElement.update(props as never, this.presenceContext);
+    /**
+     * motion-dom leaves rendering a newly bound motion value to the
+     * framework (React writes it as it re-renders the style prop), so when
+     * `@style` swaps in a different motion value, write it now rather than
+     * waiting for the value to change.
+     */
+    if (hasNewMotionValues(prevProps, props)) visualElement.render();
     this.applyAttributes();
     this.applyStaticStyles();
     visualElement.updateFeatures();
