@@ -12,6 +12,7 @@ export const sidebar: DefaultTheme.Sidebar = [
       { text: 'Installation', link: '/docs/installation' },
       { text: 'Quick start', link: '/docs/quick-start' },
       { text: 'Coming from React or Vue', link: '/docs/coming-from-react' },
+      { text: 'Examples gallery', link: '/docs/examples/' },
     ],
   },
   {

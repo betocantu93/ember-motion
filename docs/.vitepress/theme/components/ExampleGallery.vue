@@ -14,6 +14,8 @@ export interface GalleryItem {
   blurb: string;
   href: string;
   tags?: string[];
+  /** Preview zoom, for demos taller than the card. Defaults to 0.6. */
+  zoom?: number;
 }
 
 const props = defineProps<{ items: GalleryItem[] }>();
@@ -23,7 +25,10 @@ let demos: Promise<DemosModule> | undefined;
 const loadDemos = () =>
   (demos ||= import(/* @vite-ignore */ withBase('/demos/demos.js')) as Promise<DemosModule>);
 
-const hosts = ref<HTMLElement[]>([]);
+// Observe the preview frames: the hosts are `display: contents`, so they
+// have no box of their own to intersect.
+const frames = ref<HTMLElement[]>([]);
+const hostOf = (frame: Element) => frame.querySelector<HTMLElement>('.ember-demo')!;
 const teardowns = new Map<Element, () => void>();
 let observer: IntersectionObserver | undefined;
 
@@ -44,13 +49,14 @@ onMounted(() => {
   observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) show(entry.target as HTMLElement);
-        else hide(entry.target);
+        const host = hostOf(entry.target);
+        if (entry.isIntersecting) show(host);
+        else hide(host);
       }
     },
     { rootMargin: '200px 0px' },
   );
-  for (const host of hosts.value) observer.observe(host);
+  for (const frame of frames.value) observer.observe(frame);
 });
 
 onBeforeUnmount(() => {
@@ -62,9 +68,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="example-gallery">
     <article v-for="(item, i) in props.items" :key="item.name" class="example-card" :style="{ '--i': i }">
-      <div class="example-preview">
-        <div class="example-preview-inner demo-stage">
-          <div ref="hosts" class="ember-demo" :data-demo="item.name" />
+      <div ref="frames" class="example-preview">
+        <div class="example-preview-inner demo-stage" :style="{ '--zoom': item.zoom ?? 0.6 }">
+          <div class="ember-demo" :data-demo="item.name" />
         </div>
       </div>
       <a class="example-meta" :href="withBase(item.href)">
@@ -136,8 +142,8 @@ onBeforeUnmount(() => {
 }
 
 .example-preview-inner {
-  zoom: 0.6;
-  height: calc(240px / 0.6);
+  zoom: var(--zoom);
+  height: calc(240px / var(--zoom));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -156,6 +162,8 @@ onBeforeUnmount(() => {
   padding: 16px 18px 18px;
   color: inherit;
   text-decoration: none !important;
+  background-image: none !important;
+  flex: 1;
 }
 
 .example-title {

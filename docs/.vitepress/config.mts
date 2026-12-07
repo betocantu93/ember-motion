@@ -3,8 +3,6 @@ import { sidebar, examplesSidebar } from './sidebar';
 
 export default defineConfig({
   title: 'ember-motion',
-  // Pages are being written in parallel; dead links are checked before release.
-  ignoreDeadLinks: true,
   description:
     'Production-grade animations for Ember. Declarative components, gestures, layout and scroll animations, powered by the Motion engine.',
   lang: 'en-US',
