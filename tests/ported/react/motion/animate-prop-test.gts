@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/unbound-method -- loosely typed props and motion-dom internals in ported tests */
 /**
  * Ported from framer-motion
  * packages/framer-motion/src/motion/__tests__/animate-prop.test.tsx (MIT).
@@ -52,7 +51,11 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     const onComplete = () => resolve(x.get());
     await render(
       <template>
-        <motion.div @animate={{hash x=20}} @style={{hash x=x}} @onAnimationComplete={{onComplete}} />
+        <motion.div
+          @animate={{hash x=20}}
+          @style={{hash x=x}}
+          @onAnimationComplete={{onComplete}}
+        />
       </template>,
     );
     assert.strictEqual(await promise, 20);
@@ -65,7 +68,12 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     const onUpdate = () => resolve(x.get());
     await render(
       <template>
-        <motion.div @animate={{hash x=20}} @transition={{transition}} @onUpdate={{onUpdate}} @style={{hash x=x}} />
+        <motion.div
+          @animate={{hash x=20}}
+          @transition={{transition}}
+          @onUpdate={{onUpdate}}
+          @style={{hash x=x}}
+        />
       </template>,
     );
     assert.strictEqual(await promise, 15);
@@ -91,8 +99,14 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
 
   test('uses transition on subsequent renders', async function (assert) {
     const x = motionValue(0);
-    const p = trackedObject<any>({ animate: { x: 10, transition: { type: false } } });
-    await render(<template><motion.div @animate={{p.animate}} @style={{hash x=x}} /></template>);
+    const p = trackedObject<any>({
+      animate: { x: 10, transition: { type: false } },
+    });
+    await render(
+      <template>
+        <motion.div @animate={{p.animate}} @style={{hash x=x}} />
+      </template>,
+    );
     p.animate = { x: 20, transition: { type: false } };
     await settled();
     p.animate = { x: 30, transition: { type: false } };
@@ -123,12 +137,28 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   test('uses transitionEnd on subsequent renders', async function (assert) {
     const x = motionValue(0);
     const p = trackedObject<any>({
-      animate: { x: 10, transition: { type: false }, transitionEnd: { x: 100 } },
+      animate: {
+        x: 10,
+        transition: { type: false },
+        transitionEnd: { x: 100 },
+      },
     });
-    await render(<template><motion.div @animate={{p.animate}} @style={{hash x=x}} /></template>);
-    p.animate = { x: 20, transition: { type: false }, transitionEnd: { x: 200 } };
+    await render(
+      <template>
+        <motion.div @animate={{p.animate}} @style={{hash x=x}} />
+      </template>,
+    );
+    p.animate = {
+      x: 20,
+      transition: { type: false },
+      transitionEnd: { x: 200 },
+    };
     await settled();
-    p.animate = { x: 30, transition: { type: false }, transitionEnd: { x: 300 } };
+    p.animate = {
+      x: 30,
+      transition: { type: false },
+      transitionEnd: { x: 300 },
+    };
     await settled();
     await nextFrame();
     await nextFrame();
@@ -152,7 +182,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     p.initial = undefined;
     await settled();
     await promise;
-    assert.strictEqual(byTestId('el').style.transform, 'translateX(20px) scale(0)');
+    assert.strictEqual(
+      byTestId('el').style.transform,
+      'translateX(20px) scale(0)',
+    );
   });
 
   test('style doesnt overwrite in subsequent renders', async function (assert) {
@@ -173,7 +206,8 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
       }, 20);
     };
     const p = trackedObject<any>({ rotate: 1000, onComplete: undefined });
-    const onUpdate = ({ rotate }: { rotate: string }) => history.push(parseFloat(rotate));
+    const onUpdate = ({ rotate }: { rotate: string }) =>
+      history.push(parseFloat(rotate));
     const rotateTarget = () => `${p.rotate}deg`;
     await render(
       <template>
@@ -211,7 +245,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
       </template>,
     );
     await promise;
-    assert.strictEqual(byTestId('el').style.transform, 'translateY(30px) translateX(30px)');
+    assert.strictEqual(
+      byTestId('el').style.transform,
+      'translateY(30px) translateX(30px)',
+    );
   });
 
   test('animating between none/block fires onAnimationComplete', async function (assert) {
@@ -234,7 +271,8 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     const display = motionValue('block');
     const updates: unknown[] = [];
     const { promise, resolve } = deferred();
-    const onUpdate = (latest: { display: string }) => updates.push(latest.display);
+    const onUpdate = (latest: { display: string }) =>
+      updates.push(latest.display);
     const onComplete = () => resolve(undefined);
     await render(
       <template>
@@ -258,8 +296,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     const display = motionValue('block');
     const updates: unknown[] = [];
     const atComplete: unknown[][] = [];
-    const onUpdate = (latest: { display: string }) => updates.push(latest.display);
-    const onComplete = () => atComplete.push([updates.length > 0, display.get()]);
+    const onUpdate = (latest: { display: string }) =>
+      updates.push(latest.display);
+    const onComplete = () =>
+      atComplete.push([updates.length > 0, display.get()]);
     await render(
       <template>
         <motion.div
@@ -281,7 +321,8 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     const visibility = motionValue('visible');
     const updates: unknown[] = [];
     const { promise, resolve } = deferred();
-    const onUpdate = (latest: { visibility: string }) => updates.push(latest.visibility);
+    const onUpdate = (latest: { visibility: string }) =>
+      updates.push(latest.visibility);
     const onComplete = () => resolve(undefined);
     await render(
       <template>
@@ -305,8 +346,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     const visibility = motionValue('hidden');
     const updates: unknown[] = [];
     const atComplete: unknown[][] = [];
-    const onUpdate = (latest: { visibility: string }) => updates.push(latest.visibility);
-    const onComplete = () => atComplete.push([updates.length > 0, visibility.get()]);
+    const onUpdate = (latest: { visibility: string }) =>
+      updates.push(latest.visibility);
+    const onComplete = () =>
+      atComplete.push([updates.length > 0, visibility.get()]);
     await render(
       <template>
         <motion.div
@@ -448,7 +491,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
       <template>
         <motion.div
           @initial={{hash opacity=1}}
-          @animate={{hash opacity=1 transition=(hash type="spring" velocity=100)}}
+          @animate={{hash
+            opacity=1
+            transition=(hash type="spring" velocity=100)
+          }}
           @onAnimationStart={{onStart}}
           @onAnimationComplete={{onComplete}}
         />
@@ -461,7 +507,11 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   });
 
   test("doesn't animate zIndex", async function (assert) {
-    await render(<template><motion.div data-testid="el" @animate={{hash zIndex=100}} /></template>);
+    await render(
+      <template>
+        <motion.div data-testid="el" @animate={{hash zIndex=100}} />
+      </template>,
+    );
     await nextFrame();
     assert.strictEqual(byTestId('el').style.zIndex, '100');
   });
@@ -487,7 +537,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   });
 
   test('when value is removed from animate, animates back to value currently defined in initial prop', async function (assert) {
-    const p = trackedObject<any>({ initial: { opacity: 0 }, animate: { opacity: 1 } });
+    const p = trackedObject<any>({
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+    });
     await render(
       <template>
         <motion.div
@@ -508,7 +561,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   });
 
   test('when value is removed from both animate and initial, perform no animation', async function (assert) {
-    const p = trackedObject<any>({ initial: { opacity: 0 }, animate: { opacity: 1 } });
+    const p = trackedObject<any>({
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+    });
     await render(
       <template>
         <motion.div
@@ -598,10 +654,22 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     const x = motionValue(0);
     const animate = { x: [0, 20] };
     const transition = {
-      x: { type: 'tween', duration: 0, repeatDelay: 0.1, repeat: 1, repeatType: 'reverse' },
+      x: {
+        type: 'tween',
+        duration: 0,
+        repeatDelay: 0.1,
+        repeat: 1,
+        repeatType: 'reverse',
+      },
     };
     await render(
-      <template><motion.div @animate={{animate}} @transition={{transition}} @style={{hash x=x}} /></template>,
+      <template>
+        <motion.div
+          @animate={{animate}}
+          @transition={{transition}}
+          @style={{hash x=x}}
+        />
+      </template>,
     );
     // 50ms in, x has jumped to 20 and is inside the 100ms repeat delay
     await stepFrames(50);
@@ -623,7 +691,13 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
       const x = motionValue(0);
       const animate = { x: [0, 20] };
       const transition = {
-        x: { type: 'tween', duration: 0.1, repeatDelay: 0.1, repeat, repeatType },
+        x: {
+          type: 'tween',
+          duration: 0.1,
+          repeatDelay: 0.1,
+          repeat,
+          repeatType,
+        },
       };
       const { promise, resolve } = deferred<number>();
       const onComplete = () => frame.postRender(() => resolve(x.get()));
@@ -644,7 +718,13 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   test('animates previously unseen properties, instant animation', async function (assert) {
     const p = trackedObject<any>({ animate: { x: 100 } });
     await render(
-      <template><motion.div data-testid="el" @animate={{p.animate}} @transition={{hash type=false}} /></template>,
+      <template>
+        <motion.div
+          data-testid="el"
+          @animate={{p.animate}}
+          @transition={{hash type=false}}
+        />
+      </template>,
     );
     p.animate = { y: 100 };
     await settled();
@@ -655,7 +735,13 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   test('animates previously unseen properties', async function (assert) {
     const p = trackedObject<any>({ animate: { x: 100 } });
     await render(
-      <template><motion.div data-testid="el" @animate={{p.animate}} @transition={{hash duration=0}} /></template>,
+      <template>
+        <motion.div
+          data-testid="el"
+          @animate={{p.animate}}
+          @transition={{hash duration=0}}
+        />
+      </template>,
     );
     p.animate = { y: 100 };
     await settled();
@@ -687,7 +773,8 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     const { promise, resolve } = deferred();
     const style = { '--foo': '#fff' };
     const animate = { '--foo': '#000' };
-    const onUpdate = (latest: Record<string, string>) => (latestColor = latest['--foo']!);
+    const onUpdate = (latest: Record<string, string>) =>
+      (latestColor = latest['--foo']!);
     const onComplete = () => resolve(undefined);
     await render(
       <template>
@@ -739,7 +826,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
 
   test('animates a removed transform back to its default when initial is set', async function (assert) {
     for (const initial of [{ opacity: 0 }, 'hidden']) {
-      const p = trackedObject<any>({ show: true, animate: { opacity: 1, x: 100 } });
+      const p = trackedObject<any>({
+        show: true,
+        animate: { opacity: 1, x: 100 },
+      });
       const variants = { hidden: { opacity: 0 } };
       await render(
         <template>
@@ -759,7 +849,11 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
       await settled();
       await wait(50);
       await nextFrame();
-      assert.strictEqual(byTestId('el').style.transform, 'none', `initial: ${JSON.stringify(initial)}`);
+      assert.strictEqual(
+        byTestId('el').style.transform,
+        'none',
+        `initial: ${JSON.stringify(initial)}`,
+      );
     }
   });
 
@@ -767,7 +861,13 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
     // In Ember the first render is written in the same afterRender flush
     // that mounts the element, so only the after-mount value is checked.
     await render(
-      <template><motion.div data-testid="a" @transition={{hash delay=1}} @animate={{hash x=100}} /></template>,
+      <template>
+        <motion.div
+          data-testid="a"
+          @transition={{hash delay=1}}
+          @animate={{hash x=100}}
+        />
+      </template>,
     );
     // The origin can be read from the computed transform, so don't
     // overwrite it first
@@ -775,14 +875,24 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
 
     await render(
       <template>
-        <motion.div data-testid="b" @transition={{hash delay=1}} @animate={{hash x=100}} @style={{hash x=20}} />
+        <motion.div
+          data-testid="b"
+          @transition={{hash delay=1}}
+          @animate={{hash x=100}}
+          @style={{hash x=20}}
+        />
       </template>,
     );
     assert.strictEqual(byTestId('b').style.transform, 'translateX(20px)');
 
     await render(
       <template>
-        <motion.div data-testid="c" @transition={{hash delay=1}} @animate={{hash x=100}} @initial={{hash x=10}} />
+        <motion.div
+          data-testid="c"
+          @transition={{hash delay=1}}
+          @animate={{hash x=100}}
+          @initial={{hash x=10}}
+        />
       </template>,
     );
     assert.strictEqual(byTestId('c').style.transform, 'translateX(10px)');
@@ -791,7 +901,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   test('forces an animation to fallback if has been set to `null`', async function (assert) {
     const { promise, resolve } = deferred<boolean>();
     const complete = () => resolve(true);
-    const p = trackedObject<any>({ animate: { x: 100 }, onComplete: undefined });
+    const p = trackedObject<any>({
+      animate: { x: 100 },
+      onComplete: undefined,
+    });
     await render(
       <template>
         <motion.div
@@ -857,7 +970,11 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   });
 
   test('animate prop accepts pathOffset', async function (assert) {
-    await render(<template><motion.div @animate={{hash pathOffset=1 pathSpacing=1}} /></template>);
+    await render(
+      <template>
+        <motion.div @animate={{hash pathOffset=1 pathSpacing=1}} />
+      </template>,
+    );
     assert.ok(true);
   });
 
@@ -883,7 +1000,10 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
         </template>,
       );
       await promise;
-      assert.strictEqual(getComputedStyle(byTestId('el')).backgroundColor, cssColor(to));
+      assert.strictEqual(
+        getComputedStyle(byTestId('el')).backgroundColor,
+        cssColor(to),
+      );
     });
   }
 
@@ -908,7 +1028,11 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   });
 
   test("doesn't error when provided unknown animation type", async function (assert) {
-    await render(<template><motion.div @animate={{hash x=100}} @transition={{hash type="test"}} /></template>);
+    await render(
+      <template>
+        <motion.div @animate={{hash x=100}} @transition={{hash type="test"}} />
+      </template>,
+    );
     await nextFrame();
     assert.ok(true);
   });
@@ -939,7 +1063,8 @@ module('ported(react) | motion | animate prop as object', function (hooks) {
   test('Correctly animates complex value types on first rerender', async function (assert) {
     const output: string[] = [];
     const { promise, resolve } = deferred();
-    const onUpdate = ({ background }: { background: string }) => output.push(background);
+    const onUpdate = ({ background }: { background: string }) =>
+      output.push(background);
     const onComplete = () => resolve(undefined);
     const animate = {
       background:

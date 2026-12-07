@@ -25,8 +25,7 @@ const byTestId = (id: string) =>
   document.querySelector(`[data-testid="${id}"]`) as HTMLElement;
 
 function getDragControls(el: Element) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (visualElementStore.get(el)!.features as any).drag.controls;
+  return visualElementStore.get(el)!.features.drag.controls;
 }
 
 // The original's mock event defaults to a primary mouse pointer.
@@ -56,7 +55,7 @@ module('vue | gestures | drag sync', function (hooks) {
     await render(
       <template>
         <Motion data-testid="box" @drag={{true}} @dragMomentum={{false}}>
-          <input data-testid="field" />
+          <input data-testid="field" aria-label="Field" />
         </Motion>
       </template>,
     );

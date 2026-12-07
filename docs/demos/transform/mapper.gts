@@ -12,7 +12,8 @@ const toRotate = transform([0, 100], [0, 180], { ease: (p: number) => p * p });
 export default class Mapper extends Component {
   @tracked input = 30;
 
-  update = (event: Event) => (this.input = Number((event.target as HTMLInputElement).value));
+  update = (event: Event) =>
+    (this.input = Number((event.target as HTMLInputElement).value));
 
   get style() {
     return htmlSafe(

@@ -18,7 +18,11 @@ export default class PlaybackControls extends Component {
         [a!, { y: -50 }, { duration: 0.3 }],
         [b!, { y: -50 }, { duration: 0.3, at: '-0.15' }],
         [c!, { y: -50 }, { duration: 0.3, at: '-0.15' }],
-        [[a!, b!, c!], { y: 0, rotate: 90 }, { duration: 0.5, ease: 'backOut' }],
+        [
+          [a!, b!, c!],
+          { y: 0, rotate: 90 },
+          { duration: 0.5, ease: 'backOut' },
+        ],
       ],
       { repeat: Infinity, repeatDelay: 0.4 },
     );
@@ -32,12 +36,17 @@ export default class PlaybackControls extends Component {
   };
 
   setSpeed = (event: Event) => {
-    if (this.animation) this.animation.speed = Number((event.target as HTMLSelectElement).value);
+    if (this.animation)
+      this.animation.speed = Number((event.target as HTMLSelectElement).value);
   };
 
   <template>
     <div class="stage-col">
-      <div class="stage-row" style="--demo-gap: 16px; height: 110px; align-items: flex-end" {{this.sequence}}>
+      <div
+        class="stage-row"
+        style="--demo-gap: 16px; height: 110px; align-items: flex-end"
+        {{this.sequence}}
+      >
         <div class="box sm"></div>
         <div class="box sm alt"></div>
         <div class="box sm hot"></div>

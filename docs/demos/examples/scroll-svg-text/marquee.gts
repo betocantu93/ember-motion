@@ -47,43 +47,93 @@ class Row extends Component<RowSignature> {
 export default class Marquee extends Component {
   panel = createRef();
   scrollY = useScroll(this, { container: this.panel }).scrollY;
-  velocity = useSpring(useVelocity(this.scrollY, this), { stiffness: 400, damping: 50 });
-  boost = useTransform(this.velocity, [-1000, 0, 1000], [-6, 0, 6], { clamp: false });
+  velocity = useSpring(useVelocity(this.scrollY, this), {
+    stiffness: 400,
+    damping: 50,
+  });
+  boost = useTransform(this.velocity, [-1000, 0, 1000], [-6, 0, 6], {
+    clamp: false,
+  });
   skewX = useTransform(this.velocity, [-1500, 0, 1500], [18, 0, -18]);
 
   <template>
     <div class="ex-marquee">
-      <div class="panel" tabindex="0" aria-label="Scroll to change the marquee's speed" {{this.panel}}>
+      <div
+        class="panel"
+        tabindex="0"
+        aria-label="Scroll to change the marquee's speed"
+        {{this.panel}}
+      >
         <div class="track">
           <motion.div class="pinned" @style={{hash skewX=this.skewX}}>
-            <Row @speed={{-3}} @boost={{this.boost}}>Strike a match <i>✦</i> Feed the fire <i>✦</i></Row>
-            <Row @speed={{3}} @boost={{this.boost}}>Scroll faster <i>✺</i> Now go back <i>✺</i></Row>
+            <Row @speed={{-3}} @boost={{this.boost}}>Strike a match
+              <i>✦</i>
+              Feed the fire
+              <i>✦</i></Row>
+            <Row @speed={{3}} @boost={{this.boost}}>Scroll faster
+              <i>✺</i>
+              Now go back
+              <i>✺</i></Row>
             <small>scroll ↓ to speed up · ↑ to reverse</small>
           </motion.div>
         </div>
       </div>
     </div>
     <style>
-      .ex-marquee { width: min(100%, 560px); }
-      .ex-marquee .panel {
-        height: 280px; overflow-y: auto; scrollbar-width: none; border-radius: 20px;
-        background: #1a1210; box-shadow: 0 24px 50px -28px rgba(255, 90, 31, 0.7);
+      .ex-marquee {
+        width: min(100%, 560px);
       }
-      .ex-marquee .track { height: 2400px; }
+      .ex-marquee .panel {
+        height: 280px;
+        overflow-y: auto;
+        scrollbar-width: none;
+        border-radius: 20px;
+        background: #1a1210;
+        box-shadow: 0 24px 50px -28px rgba(255, 90, 31, 0.7);
+      }
+      .ex-marquee .track {
+        height: 2400px;
+      }
       .ex-marquee .pinned {
-        position: sticky; top: 0; height: 280px; overflow: hidden;
-        display: flex; flex-direction: column; justify-content: center; gap: 6px;
+        position: sticky;
+        top: 0;
+        height: 280px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
       }
       .ex-marquee .row {
-        display: flex; width: max-content; font-size: 52px; line-height: 1.15; font-weight: 850;
-        letter-spacing: -0.04em; text-transform: uppercase; white-space: nowrap; color: #fff3e6;
+        display: flex;
+        width: max-content;
+        font-size: 52px;
+        line-height: 1.15;
+        font-weight: 850;
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: #fff3e6;
       }
-      .ex-marquee .row:nth-child(2) { color: transparent; -webkit-text-stroke: 1.5px #ffb224; }
-      .ex-marquee .row span { padding-right: 0.3em; }
-      .ex-marquee .row i { font-style: normal; color: #ff5a1f; -webkit-text-stroke: 0; }
+      .ex-marquee .row:nth-child(2) {
+        color: transparent;
+        -webkit-text-stroke: 1.5px #ffb224;
+      }
+      .ex-marquee .row span {
+        padding-right: 0.3em;
+      }
+      .ex-marquee .row i {
+        font-style: normal;
+        color: #ff5a1f;
+        -webkit-text-stroke: 0;
+      }
       .ex-marquee small {
-        position: absolute; inset: auto 0 14px; text-align: center; font-size: 12px;
-        font-weight: 600; color: rgba(255, 243, 230, 0.55);
+        position: absolute;
+        inset: auto 0 14px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(255, 243, 230, 0.55);
       }
     </style>
   </template>

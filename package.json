@@ -112,6 +112,16 @@
   "ember-addon": {
     "version": 2,
     "type": "addon",
-    "main": "addon-main.cjs"
+    "main": "addon-main.cjs",
+    "app-js": {
+      "./components/animate-presence.js": "./dist/_app_/components/animate-presence.js",
+      "./components/layout-group.js": "./dist/_app_/components/layout-group.js",
+      "./components/motion-config.js": "./dist/_app_/components/motion-config.js",
+      "./components/motion-text.js": "./dist/_app_/components/motion-text.js",
+      "./components/motion.js": "./dist/_app_/components/motion.js",
+      "./components/reorder-group.js": "./dist/_app_/components/reorder-group.js",
+      "./components/reorder-item.js": "./dist/_app_/components/reorder-item.js",
+      "./components/reorder.js": "./dist/_app_/components/reorder.js"
+    }
   }
 }

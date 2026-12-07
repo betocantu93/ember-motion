@@ -18,7 +18,10 @@ class Item extends Component<{ Args: { title: string } }> {
       @style={{hash borderRadius=16}}
       {{on "click" this.toggle}}
     >
-      <motion.strong @layout="position" @layoutDependency={{this.isOpen}}>{{@title}}</motion.strong>
+      <motion.strong
+        @layout="position"
+        @layoutDependency={{this.isOpen}}
+      >{{@title}}</motion.strong>
       {{#if this.isOpen}}
         <motion.p
           style="margin: 6px 0 0; font-weight: 400; font-size: 13px; color: var(--vp-c-text-2)"

@@ -4,7 +4,13 @@
 import Component from '@glimmer/component';
 import { array, hash } from '@ember/helper';
 import { on } from '@ember/modifier';
-import { motion, useAnimationFrame, useMotionValue, useSpring, useTransform } from 'ember-motion';
+import {
+  motion,
+  useAnimationFrame,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from 'ember-motion';
 
 const forever = Infinity;
 const TILT = 0.36; // squash the orbits to look at them from an angle
@@ -25,7 +31,10 @@ export default class Orbit extends Component {
   });
 
   planets = specs.map((spec, i) => {
-    const angle = useTransform(this.clock, (t: number) => (t / spec.period + i * 0.3) * Math.PI * 2);
+    const angle = useTransform(
+      this.clock,
+      (t: number) => (t / spec.period + i * 0.3) * Math.PI * 2,
+    );
     // depth runs from -1 (far side of the sun) to 1 (near side).
     const depth = useTransform(angle, (a: number) => Math.sin(a));
     return {
@@ -62,33 +71,71 @@ export default class Orbit extends Component {
         <motion.div
           class="planet"
           style={{planet.style}}
-          @style={{hash x=planet.x y=planet.y scale=planet.scale zIndex=planet.zIndex}}
+          @style={{hash
+            x=planet.x
+            y=planet.y
+            scale=planet.scale
+            zIndex=planet.zIndex
+          }}
         />
       {{/each}}
       <small>hover to slow time</small>
     </div>
     <style>
       .ex-orbit {
-        position: relative; width: min(100%, 520px); height: 280px; border-radius: 20px;
-        overflow: hidden; display: grid; place-items: center; isolation: isolate;
+        position: relative;
+        width: min(100%, 520px);
+        height: 280px;
+        border-radius: 20px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        isolation: isolate;
         background: radial-gradient(70% 90% at 50% 50%, #3a1730, #150d1c 70%);
         box-shadow: 0 24px 50px -28px rgba(139, 92, 246, 0.8);
       }
-      .ex-orbit > * { grid-area: 1 / 1; }
-      .ex-orbit .ring { border: 1px solid rgba(255, 220, 200, 0.16); border-radius: 50%; }
+      .ex-orbit > * {
+        grid-area: 1 / 1;
+      }
+      .ex-orbit .ring {
+        border: 1px solid rgba(255, 220, 200, 0.16);
+        border-radius: 50%;
+      }
       .ex-orbit .sun {
-        z-index: 1; width: 54px; height: 54px; border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #fff3c9, #ffb224 45%, #ff5a1f);
-        box-shadow: 0 0 40px 8px rgba(255, 140, 40, 0.65), 0 0 110px 30px rgba(255, 90, 31, 0.35);
+        z-index: 1;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          #fff3c9,
+          #ffb224 45%,
+          #ff5a1f
+        );
+        box-shadow:
+          0 0 40px 8px rgba(255, 140, 40, 0.65),
+          0 0 110px 30px rgba(255, 90, 31, 0.35);
       }
       .ex-orbit .planet {
-        position: absolute; top: 50%; left: 50%; border-radius: 50%;
-        background: radial-gradient(circle at 30% 28%, #fff 0%, var(--color) 38%, #1a0d18 130%);
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 28%,
+          #fff 0%,
+          var(--color) 38%,
+          #1a0d18 130%
+        );
         box-shadow: 0 0 14px 0 var(--color);
       }
       .ex-orbit small {
-        align-self: end; margin-bottom: 12px; font-size: 12px; font-weight: 600;
-        color: rgba(255, 235, 220, 0.5); z-index: 3;
+        align-self: end;
+        margin-bottom: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(255, 235, 220, 0.5);
+        z-index: 3;
       }
     </style>
   </template>

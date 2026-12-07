@@ -40,7 +40,11 @@ export class ReorderGroupContext<V = unknown> {
   isMoving = false;
   isDestroyed = false;
 
-  constructor(private getArgs: () => ReorderGroupArgs<V>) {}
+  private getArgs: () => ReorderGroupArgs<V>;
+
+  constructor(getArgs: () => ReorderGroupArgs<V>) {
+    this.getArgs = getArgs;
+  }
 
   get values(): V[] {
     return this.getArgs().values ?? [];
@@ -83,6 +87,7 @@ export class ReorderGroupContext<V = unknown> {
 
   /** Check the tab stop once this render is done (React's useEffect). */
   scheduleCheckTabStop() {
+    // eslint-disable-next-line ember/no-runloop -- runs after this render, like React's useEffect
     scheduleOnce('afterRender', this, this.checkTabStop);
   }
 
@@ -138,6 +143,7 @@ export class ReorderGroupContext<V = unknown> {
       .activeElement as HTMLElement | null;
     if (!focused || !this.groupRef.current!.contains(focused)) return;
     this.isMoving = true;
+    // eslint-disable-next-line ember/no-runloop -- refocus once the moved item has re-rendered
     schedule('afterRender', () => {
       this.isMoving = false;
       if (

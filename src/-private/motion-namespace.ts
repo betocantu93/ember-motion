@@ -27,8 +27,16 @@ export type MotionNamespace = MotionComponents &
 
 const cache = new Map<string, unknown>();
 
-const notTags = new Set(['then', 'toJSON', 'constructor', 'valueOf', 'toString', 'prototype']);
-const isTagName = (key: string) => /^[a-zA-Z][a-zA-Z0-9-]*$/.test(key) && !notTags.has(key);
+const notTags = new Set([
+  'then',
+  'toJSON',
+  'constructor',
+  'valueOf',
+  'toString',
+  'prototype',
+]);
+const isTagName = (key: string) =>
+  /^[a-zA-Z][a-zA-Z0-9-]*$/.test(key) && !notTags.has(key);
 
 function componentFor(tag: string) {
   let component = cache.get(tag);
@@ -53,12 +61,15 @@ function componentFor(tag: string) {
  * ```
  */
 export const motion = asMotionModifier(
-  new Proxy({} as Record<string, unknown>, {
-    get(target, key) {
-      if (typeof key !== 'string' || !isTagName(key)) {
-        return Reflect.get(target, key);
-      }
-      return componentFor(key);
+  new Proxy(
+    {},
+    {
+      get(target, key) {
+        if (typeof key !== 'string' || !isTagName(key)) {
+          return Reflect.get(target, key) as unknown;
+        }
+        return componentFor(key);
+      },
     },
-  }),
+  ),
 ) as unknown as MotionNamespace;

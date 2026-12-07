@@ -1,6 +1,11 @@
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
-import { animate, MotionText, useMotionValue, useTransform } from 'ember-motion';
+import {
+  animate,
+  MotionText,
+  useMotionValue,
+  useTransform,
+} from 'ember-motion';
 
 export default class Counter extends Component {
   count = useMotionValue(0, this);
@@ -18,10 +23,13 @@ export default class Counter extends Component {
 
   <template>
     <div class="stage-col">
-      <div style="font-size: 72px; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--em-gradient); -webkit-background-clip: text; background-clip: text; color: transparent">
+      <div
+        style="font-size: 72px; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--em-gradient); -webkit-background-clip: text; background-clip: text; color: transparent"
+      >
         <MotionText @value={{this.rounded}} />
       </div>
-      <button type="button" class="btn primary" {{on "click" this.run}}>Count again</button>
+      <button type="button" class="btn primary" {{on "click" this.run}}>Count
+        again</button>
     </div>
   </template>
 }

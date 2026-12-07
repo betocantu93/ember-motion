@@ -15,14 +15,22 @@ class Note extends Component<NoteSignature> {
       // Let the current render finish before updating the parent's state.
       await Promise.resolve();
       this.args.onStatus('exiting…');
-      await animate(element, { opacity: 0, scale: 0.6, rotate: -12 }, { duration: 0.5 });
+      await animate(
+        element,
+        { opacity: 0, scale: 0.6, rotate: -12 },
+        { duration: 0.5 },
+      );
       this.args.onStatus('removed');
     },
   });
 
   // Entering is plain animate() too.
   enter = modifier((element: HTMLElement) => {
-    animate(element, { opacity: [0, 1], scale: [0.6, 1] }, { type: 'spring', bounce: 0.4 });
+    animate(
+      element,
+      { opacity: [0, 1], scale: [0.6, 1] },
+      { type: 'spring', bounce: 0.4 },
+    );
   });
 
   <template>

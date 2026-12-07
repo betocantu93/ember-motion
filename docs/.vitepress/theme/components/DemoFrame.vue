@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useSlots } from 'vue';
+import { ref, useSlots } from "vue";
 
 /**
  * Frames a live example.
@@ -22,7 +22,7 @@ const props = withDefaults(
     /** Show the Replay button. */
     replayable?: boolean;
   }>(),
-  { height: '320px', replayable: true },
+  { height: "320px", replayable: true },
 );
 
 const emit = defineEmits<{ replay: [key: number] }>();
@@ -33,7 +33,7 @@ const codeOpen = ref(true);
 
 function replay() {
   replayKey.value += 1;
-  emit('replay', replayKey.value);
+  emit("replay", replayKey.value);
 }
 
 defineExpose({ replay });
@@ -43,7 +43,7 @@ defineExpose({ replay });
   <figure class="demo-frame" :class="{ 'has-code': !!slots.code }">
     <figcaption class="demo-toolbar">
       <span class="demo-dots" aria-hidden="true"><i /><i /><i /></span>
-      <span class="demo-title">{{ props.title ?? 'Example' }}</span>
+      <span class="demo-title">{{ props.title ?? "Example" }}</span>
       <span class="demo-actions">
         <button
           v-if="slots.code"

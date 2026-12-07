@@ -21,7 +21,10 @@ export default class ReorderTabs extends Component {
         <Reorder.Item
           @as="div"
           @value={{tab}}
-          @whileDrag={{hash scale=1.08 boxShadow="0 12px 24px -8px rgba(255, 90, 31, 0.45)"}}
+          @whileDrag={{hash
+            scale=1.08
+            boxShadow="0 12px 24px -8px rgba(255, 90, 31, 0.45)"
+          }}
           class="pill active"
           style="cursor: grab; user-select: none"
         >

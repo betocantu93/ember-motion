@@ -174,11 +174,14 @@ for (const [name, useFollow] of suites) {
             Args: { target: MotionValue<number> };
           }> {
             scope?: object;
+            // Like a React render, each new target replaces the last scope.
+            /* eslint-disable ember/no-side-effects */
             @cached get y() {
               if (this.scope) destroy(this.scope);
               this.scope = associateDestroyableChild(this, {});
               return useFollow(this.args.target, undefined, this.scope);
             }
+            /* eslint-enable ember/no-side-effects */
             <template><motion.div @style={{hash y=this.y}} /></template>
           }
           class State {

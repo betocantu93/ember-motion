@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/unbound-method -- loosely typed props and motion-dom internals in ported tests */
 /**
  * Ported from framer-motion
  * packages/framer-motion/src/motion/__tests__/component-svg.test.tsx (MIT).
@@ -34,7 +33,10 @@ module('ported(react) | motion | SVG', function (hooks) {
     await render(
       <template>
         <svg>
-          <motion.circle data-testid="circle" @initial={{hash clipPath="circle(50%)" filter="blur(2px)"}} />
+          <motion.circle
+            data-testid="circle"
+            @initial={{hash clipPath="circle(50%)" filter="blur(2px)"}}
+          />
         </svg>
       </template>,
     );
@@ -47,7 +49,11 @@ module('ported(react) | motion | SVG', function (hooks) {
 
   test('accepts attrX/attrY/attrScale', async function (assert) {
     await render(
-      <template><svg><motion.circle @animate={{hash attrX=1 attrY=2 attrScale=3}} /></svg></template>,
+      <template>
+        <svg><motion.circle
+            @animate={{hash attrX=1 attrY=2 attrScale=3}}
+          /></svg>
+      </template>,
     );
     assert.ok(true);
   });
@@ -75,12 +81,20 @@ module('ported(react) | motion | SVG', function (hooks) {
   });
 
   test('motion svg elements accept refs', async function (assert) {
-    await render(<template><svg><motion.text data-testid="t">Motion</motion.text></svg></template>);
+    await render(
+      <template>
+        <svg><motion.text data-testid="t">Motion</motion.text></svg>
+      </template>,
+    );
     assert.ok(byTestId('t') instanceof SVGTextElement);
   });
 
   test("doesn't calculate transformOrigin for <svg /> elements", async function (assert) {
-    await render(<template><motion.svg data-testid="svg" @animate={{hash rotate=100}} /></template>);
+    await render(
+      <template>
+        <motion.svg data-testid="svg" @animate={{hash rotate=100}} />
+      </template>,
+    );
     await nextFrame();
     assert.notStrictEqual(byTestId('svg').style.transformOrigin, '0px 0px');
   });
@@ -153,7 +167,9 @@ module('ported(react) | motion | SVG', function (hooks) {
     );
     const polygon = document.querySelector('polygon')!;
     const rendered: string[] = [];
-    const observer = new MutationObserver(() => rendered.push(polygon.getAttribute('points')!));
+    const observer = new MutationObserver(() =>
+      rendered.push(polygon.getAttribute('points')!),
+    );
     observer.observe(polygon, { attributeFilter: ['points'] });
     for (let i = 0; i < 10; i++) await nextFrame();
     observer.disconnect();
@@ -169,7 +185,11 @@ module('ported(react) | motion | SVG', function (hooks) {
   test('never writes undefined or NaN points while resolving the origin', async function (assert) {
     const original = Element.prototype.setAttribute;
     const written: string[] = [];
-    Element.prototype.setAttribute = function (this: Element, name: string, value: string) {
+    Element.prototype.setAttribute = function (
+      this: Element,
+      name: string,
+      value: string,
+    ) {
       if (name === 'points') written.push(String(value));
       return original.call(this, name, value);
     };
@@ -186,7 +206,11 @@ module('ported(react) | motion | SVG', function (hooks) {
         <template>
           <svg>
             {{#each pointPairs as |pair|}}
-              <motion.polygon points={{pair.from}} @animate={{pair.animate}} @transition={{pair.transition}} />
+              <motion.polygon
+                points={{pair.from}}
+                @animate={{pair.animate}}
+                @transition={{pair.transition}}
+              />
             {{/each}}
           </svg>
         </template>,
@@ -196,10 +220,13 @@ module('ported(react) | motion | SVG', function (hooks) {
       Element.prototype.setAttribute = original;
     }
     assert.ok(written.length > 1);
-    for (const points of written) assert.notOk(/NaN|undefined/u.test(points), points);
-    document.querySelectorAll('polygon').forEach((polygon) =>
-      assert.notOk(/NaN|undefined/u.test(polygon.getAttribute('points')!)),
-    );
+    for (const points of written)
+      assert.notOk(/NaN|undefined/u.test(points), points);
+    document
+      .querySelectorAll('polygon')
+      .forEach((polygon) =>
+        assert.notOk(/NaN|undefined/u.test(polygon.getAttribute('points')!)),
+      );
   });
 
   test('animates viewBox', async function (assert) {
@@ -214,7 +241,10 @@ module('ported(react) | motion | SVG', function (hooks) {
       </template>,
     );
     await nextFrame();
-    assert.strictEqual(byTestId('svg').getAttribute('viewBox'), '100 100 200 200');
+    assert.strictEqual(
+      byTestId('svg').getAttribute('viewBox'),
+      '100 100 200 200',
+    );
   });
 
   test("doesn't use the x attribute as the base of the x transform", async function (assert) {
@@ -222,7 +252,12 @@ module('ported(react) | motion | SVG', function (hooks) {
     await render(
       <template>
         <svg>
-          <motion.rect data-testid="rect" x="10" @animate={{p.animate}} @transition={{hash duration=0}} />
+          <motion.rect
+            data-testid="rect"
+            x="10"
+            @animate={{p.animate}}
+            @transition={{hash duration=0}}
+          />
         </svg>
       </template>,
     );
@@ -279,7 +314,9 @@ module('ported(react) | motion | SVG', function (hooks) {
 
   test('removes style prop values that are no longer set', async function (assert) {
     const p = trackedObject<any>({ style: { backgroundColor: 'red' } });
-    await render(<template><motion.svg data-testid="svg" @style={{p.style}} /></template>);
+    await render(
+      <template><motion.svg data-testid="svg" @style={{p.style}} /></template>,
+    );
     assert.strictEqual(byTestId('svg').style.backgroundColor, 'red');
 
     p.style = {};
@@ -289,7 +326,9 @@ module('ported(react) | motion | SVG', function (hooks) {
 
   test('removes style prop values when style is unset', async function (assert) {
     const p = trackedObject<any>({ style: { backgroundColor: 'red' } });
-    await render(<template><motion.svg data-testid="svg" @style={{p.style}} /></template>);
+    await render(
+      <template><motion.svg data-testid="svg" @style={{p.style}} /></template>,
+    );
     assert.strictEqual(byTestId('svg').style.backgroundColor, 'red');
 
     p.style = undefined;

@@ -10,7 +10,10 @@ export default class ExitDemo extends Component {
   toggle = () => (this.isVisible = !this.isVisible);
 
   <template>
-    <div class="stage-col" style="height: 200px; justify-content: space-between">
+    <div
+      class="stage-col"
+      style="height: 200px; justify-content: space-between"
+    >
       <div style="height: 100px">
         <AnimatePresence>
           {{#if this.isVisible}}

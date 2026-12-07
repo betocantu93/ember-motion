@@ -18,7 +18,11 @@ module('ported(react) | motion | delay attr', function (hooks) {
     const x = motionValue(0);
     await render(
       <template>
-        <motion.div @animate={{hash x=10}} @transition={{hash delay=1 type=false}} @style={{hash x=x}} />
+        <motion.div
+          @animate={{hash x=10}}
+          @transition={{hash delay=1 type=false}}
+          @style={{hash x=x}}
+        />
       </template>,
     );
     await nextAnimationFrame();
@@ -29,7 +33,11 @@ module('ported(react) | motion | delay attr', function (hooks) {
     const x = motionValue(0);
     await render(
       <template>
-        <motion.div @animate={{hash x=10}} @transition={{hash x=(hash delay=1 type=false)}} @style={{hash x=x}} />
+        <motion.div
+          @animate={{hash x=10}}
+          @transition={{hash x=(hash delay=1 type=false)}}
+          @style={{hash x=x}}
+        />
       </template>,
     );
     await nextAnimationFrame();
@@ -40,7 +48,11 @@ module('ported(react) | motion | delay attr', function (hooks) {
     const x = motionValue(0);
     await render(
       <template>
-        <motion.div @animate={{hash x=10}} @transition={{hash x=(hash delay=1)}} @style={{hash x=x}} />
+        <motion.div
+          @animate={{hash x=10}}
+          @transition={{hash x=(hash delay=1)}}
+          @style={{hash x=x}}
+        />
       </template>,
     );
     await nextAnimationFrame();
@@ -51,7 +63,10 @@ module('ported(react) | motion | delay attr', function (hooks) {
     const x = motionValue(0);
     await render(
       <template>
-        <motion.div @animate={{hash x=10 transition=(hash delay=1 type=false)}} @style={{hash x=x}} />
+        <motion.div
+          @animate={{hash x=10 transition=(hash delay=1 type=false)}}
+          @style={{hash x=x}}
+        />
       </template>,
     );
     await nextAnimationFrame();
@@ -60,10 +75,16 @@ module('ported(react) | motion | delay attr', function (hooks) {
 
   test('in variant', async function (assert) {
     const x = motionValue(0);
-    const variants = { visible: { x: 10, transition: { delay: 1, type: false } } };
+    const variants = {
+      visible: { x: 10, transition: { delay: 1, type: false } },
+    };
     await render(
       <template>
-        <motion.div @variants={{variants}} @animate="visible" @style={{hash x=x}} />
+        <motion.div
+          @variants={{variants}}
+          @animate="visible"
+          @style={{hash x=x}}
+        />
       </template>,
     );
     await nextAnimationFrame();
@@ -73,7 +94,10 @@ module('ported(react) | motion | delay attr', function (hooks) {
   test('in variant children via delayChildren', async function (assert) {
     const x = motionValue(0);
     const parent: Variants = {
-      visible: { x: 10, transition: { delay: 0, delayChildren: 1, type: false } },
+      visible: {
+        x: 10,
+        transition: { delay: 0, delayChildren: 1, type: false },
+      },
     };
     const child: Variants = { visible: { x: 10, transition: { type: false } } };
     await render(
@@ -90,7 +114,10 @@ module('ported(react) | motion | delay attr', function (hooks) {
   test('in variant children via staggerChildren', async function (assert) {
     const x = motionValue(0);
     const parent: Variants = {
-      visible: { x: 10, transition: { delay: 0, staggerChildren: 1, type: false } },
+      visible: {
+        x: 10,
+        transition: { delay: 0, staggerChildren: 1, type: false },
+      },
     };
     const child: Variants = { visible: { x: 10, transition: { type: false } } };
     await render(
@@ -108,7 +135,10 @@ module('ported(react) | motion | delay attr', function (hooks) {
   test('in variant children via delayChildren: stagger(interval)', async function (assert) {
     const x = motionValue(0);
     const parent: Variants = {
-      visible: { x: 10, transition: { delay: 0, delayChildren: stagger(1), type: false } },
+      visible: {
+        x: 10,
+        transition: { delay: 0, delayChildren: stagger(1), type: false },
+      },
     };
     const child: Variants = { visible: { x: 10, transition: { type: false } } };
     await render(

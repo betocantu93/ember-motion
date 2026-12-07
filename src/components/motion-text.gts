@@ -18,10 +18,12 @@ export interface MotionTextSignature {
  * ```
  */
 export default class MotionText extends Component<MotionTextSignature> {
-  node = typeof document !== 'undefined' ? document.createTextNode('') : undefined;
+  node =
+    typeof document !== 'undefined' ? document.createTextNode('') : undefined;
   private subscribed?: MotionValue<unknown>;
   private unsubscribe?: () => void;
 
+  /* eslint-disable ember/no-side-effects -- rendering subscribes to the value, so the text node updates outside of Glimmer */
   get text() {
     const value = this.args.value;
     if (value !== this.subscribed) {
@@ -37,6 +39,7 @@ export default class MotionText extends Component<MotionTextSignature> {
     }
     return String(value?.get() ?? '');
   }
+  /* eslint-enable ember/no-side-effects */
 
   willDestroy() {
     super.willDestroy();

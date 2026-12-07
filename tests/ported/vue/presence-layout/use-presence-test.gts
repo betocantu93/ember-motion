@@ -32,7 +32,9 @@ function createExiting() {
       super.willDestroy();
       calls.unmounted++;
     }
-    <template><div class="exiting" {{this.presence}}></div></template>
+    <template>
+      <div class="exiting" {{this.presence}}></div>
+    </template>
   }
   return { Exiting, calls, finish: () => finish() };
 }
@@ -43,9 +45,11 @@ module('ported | vue | usePresence', function (hooks) {
   test('keeps the element until its exit resolves', async function (assert) {
     const { Exiting, calls, finish } = createExiting();
     const s = new Visible();
-    await render(<template>
-      <AnimatePresence>{{#if s.isVisible}}<Exiting />{{/if}}</AnimatePresence>
-    </template>);
+    await render(
+      <template>
+        <AnimatePresence>{{#if s.isVisible}}<Exiting />{{/if}}</AnimatePresence>
+      </template>,
+    );
 
     s.isVisible = false;
     await settled();
@@ -74,9 +78,12 @@ module('ported | vue | usePresence', function (hooks) {
       @tracked showPresence = true;
     }
     const s = new S();
-    await render(<template>
-      {{#if s.showPresence}}<AnimatePresence><Exiting /></AnimatePresence>{{/if}}
-    </template>);
+    await render(
+      <template>
+        {{#if s.showPresence}}<AnimatePresence><Exiting
+            /></AnimatePresence>{{/if}}
+      </template>,
+    );
     s.showPresence = false;
     await settled();
     assert.strictEqual(calls.onExit, 0);

@@ -58,7 +58,12 @@ module('ported(react) | motion | transition.out', function (hooks) {
     };
     await render(
       <template>
-        <motion.div @variants={{variants}} @initial="hidden" @animate="visible" @style={{hash opacity=opacity}} />
+        <motion.div
+          @variants={{variants}}
+          @initial="hidden"
+          @animate="visible"
+          @style={{hash opacity=opacity}}
+        />
       </template>,
     );
     await frames();
@@ -74,8 +79,16 @@ module('ported(react) | motion | transition.out', function (hooks) {
     };
     await render(
       <template>
-        <motion.div @initial="hidden" @animate="visible" @variants={{variants}} @style={{hash opacity=parentOpacity}}>
-          <motion.div @variants={{variants}} @style={{hash opacity=childOpacity}} />
+        <motion.div
+          @initial="hidden"
+          @animate="visible"
+          @variants={{variants}}
+          @style={{hash opacity=parentOpacity}}
+        >
+          <motion.div
+            @variants={{variants}}
+            @style={{hash opacity=childOpacity}}
+          />
         </motion.div>
       </template>,
     );
@@ -183,7 +196,10 @@ module('ported(react) | motion | transition.out', function (hooks) {
           @initial={{false}}
           @animate={{hash opacity=0.5}}
           @transition={{hash delay=10}}
-          @whileHover={{hash opacity=1 transition=(hash type=false out=(hash type=false))}}
+          @whileHover={{hash
+            opacity=1
+            transition=(hash type=false out=(hash type=false))
+          }}
           @style={{hash opacity=opacity}}
         />
       </template>,
@@ -231,7 +247,9 @@ module('ported(react) | motion | transition.out', function (hooks) {
           @whileHover={{hash
             opacity=1
             x=10
-            transition=(hash type=false out=(hash delay=10 opacity=(hash type=false)))
+            transition=(hash
+              type=false out=(hash delay=10 opacity=(hash type=false))
+            )
           }}
           @style={{hash opacity=opacity x=x}}
         />
@@ -324,7 +342,10 @@ module('ported(react) | motion | transition.out', function (hooks) {
           @variants={{variants}}
           @style={{hash opacity=parentOpacity}}
         >
-          <motion.div @variants={{variants}} @style={{hash opacity=childOpacity}} />
+          <motion.div
+            @variants={{variants}}
+            @style={{hash opacity=childOpacity}}
+          />
         </motion.div>
       </template>,
     );
@@ -426,7 +447,10 @@ module('ported(react) | motion | transition.out', function (hooks) {
               data-testid="el"
               @initial={{false}}
               @animate={{hash opacity=0.5}}
-              @whileHover={{hash opacity=1 transition=(hash type=false out=true)}}
+              @whileHover={{hash
+                opacity=1
+                transition=(hash type=false out=true)
+              }}
               @exit={{hash opacity=0 transition=(hash delay=10)}}
               @style={{hash opacity=opacity}}
             />

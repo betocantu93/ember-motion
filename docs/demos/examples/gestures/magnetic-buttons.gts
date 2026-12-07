@@ -33,7 +33,11 @@ class Magnet extends Component<MagnetSignature> {
   };
 
   <template>
-    <div class="zone" {{on "pointermove" this.pull}} {{on "pointerleave" this.release}}>
+    <div
+      class="zone"
+      {{on "pointermove" this.pull}}
+      {{on "pointerleave" this.release}}
+    >
       <motion.button
         type="button"
         aria-label={{@label}}
@@ -41,7 +45,9 @@ class Magnet extends Component<MagnetSignature> {
         @whileTap={{hash scale=0.92}}
         ...attributes
       >
-        <motion.span @style={{hash x=this.labelX y=this.labelY}}>{{yield}}</motion.span>
+        <motion.span
+          @style={{hash x=this.labelX y=this.labelY}}
+        >{{yield}}</motion.span>
       </motion.button>
     </div>
   </template>
@@ -51,32 +57,69 @@ class Magnet extends Component<MagnetSignature> {
   <div class="ex-magnet">
     <Magnet class="ghost">Read the docs</Magnet>
     <Magnet class="orb" @label="Play">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path
+          d="M9 6.5v11l9-5.5z"
+        /></svg>
     </Magnet>
     <Magnet class="solid">Light the fire</Magnet>
   </div>
 
   <style>
-    .ex-magnet { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
-    .ex-magnet .zone { padding: 36px 20px; }
+    .ex-magnet {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+    .ex-magnet .zone {
+      padding: 36px 20px;
+    }
     .ex-magnet button {
-      display: grid; place-items: center; height: 52px; padding: 0 26px; border-radius: 99px;
-      font: 650 15px/1 var(--vp-font-family-base); white-space: nowrap; cursor: pointer;
+      display: grid;
+      place-items: center;
+      height: 52px;
+      padding: 0 26px;
+      border-radius: 99px;
+      font: 650 15px/1 var(--vp-font-family-base);
+      white-space: nowrap;
+      cursor: pointer;
       border: 1.5px solid transparent;
     }
-    .ex-magnet button span { display: grid; place-items: center; }
-    .ex-magnet button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
-    .ex-magnet .ghost { color: var(--vp-c-text-1); background: var(--demo-surface, #fff); border-color: var(--vp-c-border); }
-    :root.dark .ex-magnet .ghost { background: #241f1c; }
+    .ex-magnet button span {
+      display: grid;
+      place-items: center;
+    }
+    .ex-magnet button:focus-visible {
+      outline: 2px solid var(--vp-c-brand-1);
+      outline-offset: 3px;
+    }
+    .ex-magnet .ghost {
+      color: var(--vp-c-text-1);
+      background: var(--demo-surface, #fff);
+      border-color: var(--vp-c-border);
+    }
+    :root.dark .ex-magnet .ghost {
+      background: #241f1c;
+    }
     .ex-magnet .solid {
-      color: #fff; background: linear-gradient(100deg, #ff8a1a, #ff5a1f 50%, #ff2e63);
+      color: #fff;
+      background: linear-gradient(100deg, #ff8a1a, #ff5a1f 50%, #ff2e63);
       box-shadow: 0 14px 28px -12px rgba(var(--em-glow), 0.9);
     }
     .ex-magnet .orb {
-      width: 84px; height: 84px; padding: 0; color: #fff;
+      width: 84px;
+      height: 84px;
+      padding: 0;
+      color: #fff;
       background: var(--em-gradient);
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 16px 32px -12px rgba(var(--em-glow), 0.9);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.45) inset,
+        0 16px 32px -12px rgba(var(--em-glow), 0.9);
     }
-    .ex-magnet .orb svg { width: 34px; height: 34px; fill: currentColor; }
+    .ex-magnet .orb svg {
+      width: 34px;
+      height: 34px;
+      fill: currentColor;
+    }
   </style>
 </template>

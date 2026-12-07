@@ -7,7 +7,12 @@ export default class Constraints extends Component {
 
   <template>
     <div class="drag-area" {{this.area}}>
-      <motion.div class="box sm" @drag={{true}} @dragConstraints={{this.area}} @dragElastic={{0.2}} />
+      <motion.div
+        class="box sm"
+        @drag={{true}}
+        @dragConstraints={{this.area}}
+        @dragElastic={{0.2}}
+      />
     </div>
   </template>
 }

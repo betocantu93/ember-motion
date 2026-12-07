@@ -16,7 +16,9 @@ export default class ViewBox extends Component {
         height="160"
         style="border: 1px solid var(--vp-c-divider); border-radius: 12px; background: var(--demo-surface)"
         @initial={{false}}
-        @animate={{hash viewBox=(if this.isZoomed "100 50 100 66" "0 0 300 200")}}
+        @animate={{hash
+          viewBox=(if this.isZoomed "100 50 100 66" "0 0 300 200")
+        }}
         @transition={{hash duration=0.8 ease="easeInOut"}}
       >
         <circle cx="80" cy="100" r="40" fill="#ffb224" />

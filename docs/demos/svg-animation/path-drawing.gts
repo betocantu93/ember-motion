@@ -32,10 +32,42 @@ export default class PathDrawing extends Component {
         @initial="hidden"
         @animate={{if this.isVisible "visible" "hidden"}}
       >
-        <motion.circle cx="60" cy="70" r="50" stroke="#ff5a1f" @variants={{draw}} @custom={{0}} />
-        <motion.line x1="130" y1="20" x2="190" y2="120" stroke="#ffb224" @variants={{draw}} @custom={{1}} />
-        <motion.line x1="190" y1="20" x2="130" y2="120" stroke="#ffb224" @variants={{draw}} @custom={{1.5}} />
-        <motion.rect x="215" y="20" width="75" height="100" rx="14" stroke="#ff2e63" @variants={{draw}} @custom={{2.5}} />
+        <motion.circle
+          cx="60"
+          cy="70"
+          r="50"
+          stroke="#ff5a1f"
+          @variants={{draw}}
+          @custom={{0}}
+        />
+        <motion.line
+          x1="130"
+          y1="20"
+          x2="190"
+          y2="120"
+          stroke="#ffb224"
+          @variants={{draw}}
+          @custom={{1}}
+        />
+        <motion.line
+          x1="190"
+          y1="20"
+          x2="130"
+          y2="120"
+          stroke="#ffb224"
+          @variants={{draw}}
+          @custom={{1.5}}
+        />
+        <motion.rect
+          x="215"
+          y="20"
+          width="75"
+          height="100"
+          rx="14"
+          stroke="#ff2e63"
+          @variants={{draw}}
+          @custom={{2.5}}
+        />
       </motion.svg>
       <button type="button" class="btn primary" {{on "click" this.toggle}}>
         {{if this.isVisible "Erase" "Draw"}}

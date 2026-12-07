@@ -8,7 +8,8 @@ export default class Scrubber extends Component {
   dragControls = useDragControls();
 
   // Press anywhere on the track: the thumb jumps under the pointer and follows it.
-  startDrag = (event: PointerEvent) => this.dragControls.start(event, { snapToCursor: true });
+  startDrag = (event: PointerEvent) =>
+    this.dragControls.start(event, { snapToCursor: true });
 
   <template>
     <div

@@ -15,7 +15,12 @@ export default class Labels extends Component {
 
   <template>
     <div class="stage-col" style="gap: 32px">
-      <motion.div class="box" @variants={{variants}} @initial={{false}} @animate={{this.mood}} />
+      <motion.div
+        class="box"
+        @variants={{variants}}
+        @initial={{false}}
+        @animate={{this.mood}}
+      />
       <button type="button" class="btn primary" {{on "click" this.toggle}}>
         animate="{{this.mood}}"
       </button>

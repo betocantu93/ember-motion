@@ -35,7 +35,11 @@ export default class When extends Component {
         <motion.div class="ball sm" @variants={{dot}} />
         <motion.div class="ball sm" @variants={{dot}} />
       </motion.div>
-      <button type="button" class="btn primary" {{on "click" this.toggle}}>Toggle</button>
+      <button
+        type="button"
+        class="btn primary"
+        {{on "click" this.toggle}}
+      >Toggle</button>
     </div>
   </template>
 }

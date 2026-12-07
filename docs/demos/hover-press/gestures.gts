@@ -10,7 +10,11 @@ const gestures = modifier((element: HTMLElement) => {
   const stopPress = press(element, (target) => {
     animate(target, { scale: 0.85, rotate: 8 }, { duration: 0.1 });
     return (_event, { success }) =>
-      animate(target, { scale: success ? 1.1 : 1, rotate: 0 }, { type: 'spring', bounce: 0.5 });
+      animate(
+        target,
+        { scale: success ? 1.1 : 1, rotate: 0 },
+        { type: 'spring', bounce: 0.5 },
+      );
   });
   return () => {
     stopHover();
@@ -20,7 +24,17 @@ const gestures = modifier((element: HTMLElement) => {
 
 <template>
   <div class="stage-row">
-    <button type="button" class="box" style="border: 0; cursor: pointer" {{gestures}}>Press</button>
-    <button type="button" class="box alt" style="border: 0; cursor: pointer" {{gestures}}>Me</button>
+    <button
+      type="button"
+      class="box"
+      style="border: 0; cursor: pointer"
+      {{gestures}}
+    >Press</button>
+    <button
+      type="button"
+      class="box alt"
+      style="border: 0; cursor: pointer"
+      {{gestures}}
+    >Me</button>
   </div>
 </template>

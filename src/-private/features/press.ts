@@ -3,70 +3,65 @@
  * Copyright (c) 2018 Framer B.V. Adapted for ember-motion.
  */
 import {
-    Feature,
-    press,
-    type PointerEventOptions,
-    type VisualElement,
-} from "motion-dom"
-import { handleGestureEvent } from "./hover.ts"
+  Feature,
+  press,
+  type PointerEventOptions,
+  type VisualElement,
+} from 'motion-dom';
+import { handleGestureEvent } from './hover.ts';
 
 function handlePressEvent(
-    node: VisualElement<Element>,
-    event: PointerEvent,
-    lifecycle: "Start" | "" | "Cancel",
-    isRepeat?: boolean
+  node: VisualElement<Element>,
+  event: PointerEvent,
+  lifecycle: 'Start' | '' | 'Cancel',
+  isRepeat?: boolean,
 ) {
-    if (node.current instanceof HTMLButtonElement && node.current.disabled) {
-        return
-    }
+  if (node.current instanceof HTMLButtonElement && node.current.disabled) {
+    return;
+  }
 
-    handleGestureEvent(node, event, "Tap", lifecycle, isRepeat)
+  handleGestureEvent(node, event, 'Tap', lifecycle, isRepeat);
 }
 
 export class PressGesture extends Feature<Element> {
-    /**
-     * press() reads its options on each press, so this object is kept
-     * and updated in place when props change.
-     */
-    private options: PointerEventOptions = {}
+  /**
+   * press() reads its options on each press, so this object is kept
+   * and updated in place when props change.
+   */
+  private options: PointerEventOptions = {};
 
-    mount() {
-        const { current } = this.node
-        if (!current) return
+  mount() {
+    const { current } = this.node;
+    if (!current) return;
 
-        this.update()
+    this.update();
 
-        this.unmount = press(
-            current,
-            (_element, startEvent) => {
-                handlePressEvent(this.node, startEvent, "Start")
+    this.unmount = press(
+      current,
+      (_element, startEvent) => {
+        handlePressEvent(this.node, startEvent, 'Start');
 
-                return {
-                    onComplete: (endEvent, { success }) =>
-                        handlePressEvent(
-                            this.node,
-                            endEvent,
-                            success ? "" : "Cancel"
-                        ),
-                    onRepeat: () =>
-                        handlePressEvent(this.node, startEvent, "", true),
-                }
-            },
-            this.options
-        )
-    }
+        return {
+          onComplete: (endEvent, { success }) =>
+            handlePressEvent(this.node, endEvent, success ? '' : 'Cancel'),
+          onRepeat: () => handlePressEvent(this.node, startEvent, '', true),
+        };
+      },
+      this.options,
+    );
+  }
 
-    update() {
-        const { options, node } = this
-        const { globalTapTarget, propagate, tap } = node.props
+  update() {
+    const { options, node } = this;
+    const { globalTapTarget, propagate, tap } = node.props;
 
-        for (const key in options) delete options[key as "count"]
+    for (const key in options) delete options[key as 'count'];
 
-        Object.assign(options, tap, {
-            useGlobalTarget: globalTapTarget,
-            stopPropagation: propagate?.tap === false,
-        })
-    }
+    Object.assign(options, tap, {
+      useGlobalTarget: globalTapTarget,
+      stopPropagation: propagate?.tap === false,
+    });
+  }
 
-    unmount() {}
+  unmount() {}
 }

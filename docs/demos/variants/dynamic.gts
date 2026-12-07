@@ -32,7 +32,11 @@ export default class Dynamic extends Component {
           />
         {{/each}}
       </div>
-      <button type="button" class="btn primary" {{on "click" this.toggle}}>Toggle</button>
+      <button
+        type="button"
+        class="btn primary"
+        {{on "click" this.toggle}}
+      >Toggle</button>
     </div>
   </template>
 }

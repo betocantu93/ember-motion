@@ -9,7 +9,13 @@ import { hash } from '@ember/helper';
 import { trackedObject } from '@ember/reactive/collections';
 import { motion, MotionGlobalConfig, motionValue } from 'ember-motion';
 import { checkVariantsDidChange } from 'motion-dom';
-import { byTestId, deferred, setupManualTiming, stepFrames, wait } from './-utils.ts';
+import {
+  byTestId,
+  deferred,
+  setupManualTiming,
+  stepFrames,
+  wait,
+} from './-utils.ts';
 
 module('ported(react) | motion | keyframes transition', function (hooks) {
   setupRenderingTest(hooks);
@@ -110,7 +116,10 @@ module('ported(react) | motion | keyframes transition', function (hooks) {
     const z = motionValue(0);
     const updateCounts: number[] = [];
     const p = trackedObject({ animate: 'start' });
-    const variants = { start: { rotateZ: [0, 10, 0] }, end: { rotateZ: [0, 10, 0] } };
+    const variants = {
+      start: { rotateZ: [0, 10, 0] },
+      end: { rotateZ: [0, 10, 0] },
+    };
     const recordAndReset = async () => {
       let count = 0;
       const unsubscribe = z.on('change', () => count++);
@@ -146,7 +155,8 @@ module('ported(react) | motion | keyframes transition', function (hooks) {
     const { promise, resolve } = deferred();
     const animate = { x: [50, 100, 200, 300] };
     const transition = { duration: 0.1, times: [0, 0, 1, 1] };
-    const onUpdate = (latest: { x: number }) => output.push(Math.round(latest.x));
+    const onUpdate = (latest: { x: number }) =>
+      output.push(Math.round(latest.x));
     const onComplete = () => resolve(undefined);
     await render(
       <template>

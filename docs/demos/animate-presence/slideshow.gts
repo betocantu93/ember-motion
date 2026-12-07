@@ -32,8 +32,14 @@ export default class Slideshow extends Component {
   <template>
     <div class="stage-row">
       <button type="button" class="btn" {{on "click" this.previous}}>‹</button>
-      <div style="width: 140px; height: 120px; display: grid; place-items: center">
-        <AnimatePresence @mode="wait" @custom={{this.direction}} @initial={{false}}>
+      <div
+        style="width: 140px; height: 120px; display: grid; place-items: center"
+      >
+        <AnimatePresence
+          @mode="wait"
+          @custom={{this.direction}}
+          @initial={{false}}
+        >
           {{#each (array this.index) key="@identity" as |i|}}
             <motion.div
               class="box"
@@ -45,7 +51,9 @@ export default class Slideshow extends Component {
               @exit="exit"
               @transition={{hash duration=0.25}}
             >
-              <span style="color: white; font-weight: 700; font-size: 28px">{{i}}</span>
+              <span
+                style="color: white; font-weight: 700; font-size: 28px"
+              >{{i}}</span>
             </motion.div>
           {{/each}}
         </AnimatePresence>

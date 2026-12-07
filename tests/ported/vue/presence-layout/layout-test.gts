@@ -15,7 +15,8 @@ import { findBlock } from '#src/-private/context.ts';
 import type { LayoutGroupValue } from '#src/-private/layout-group.ts';
 
 const projectionOf = (id: string) =>
-  visualElementStore.get(document.getElementById(id)!)!.projection as IProjectionNode;
+  visualElementStore.get(document.getElementById(id)!)!
+    .projection as IProjectionNode;
 const el = (id: string) => document.getElementById(id)!;
 
 module('ported | vue | projectionFeature', function (hooks) {
@@ -26,10 +27,12 @@ module('ported | vue | projectionFeature', function (hooks) {
       @tracked second = false;
     }
     const s = new S();
-    await render(<template>
-      <motion.div id="first" @layoutId="a" />
-      {{#if s.second}}<motion.div id="second" @layoutId="b" />{{/if}}
-    </template>);
+    await render(
+      <template>
+        <motion.div id="first" @layoutId="a" />
+        {{#if s.second}}<motion.div id="second" @layoutId="b" />{{/if}}
+      </template>,
+    );
     const root = projectionOf('first').root! as unknown as {
       scroll?: { offset: { x: number; y: number } };
     };
@@ -40,7 +43,7 @@ module('ported | vue | projectionFeature', function (hooks) {
       isRoot: true,
       wasRoot: true,
       offset: { x: 0, y: 0 },
-    } as never;
+    };
     // The test container is fixed, so make the page itself scrollable.
     const spacer = document.createElement('div');
     spacer.style.height = '5000px';
@@ -57,18 +60,38 @@ module('ported | vue | projectionFeature', function (hooks) {
   });
 
   test('passes layoutAnchor to the projection options', async function (assert) {
-    await render(<template><motion.div id="anchored" @layout={{true}} @layoutAnchor={{hash x=0.5 y=0.5}} /></template>);
-    assert.deepEqual(projectionOf('anchored').options.layoutAnchor, { x: 0.5, y: 0.5 });
+    await render(
+      <template>
+        <motion.div
+          id="anchored"
+          @layout={{true}}
+          @layoutAnchor={{hash x=0.5 y=0.5}}
+        />
+      </template>,
+    );
+    assert.deepEqual(projectionOf('anchored').options.layoutAnchor, {
+      x: 0.5,
+      y: 0.5,
+    });
   });
 
   test('passes layoutAnchor false through to the projection options', async function (assert) {
-    await render(<template><motion.div id="no-anchor" @layout={{true}} @layoutAnchor={{false}} /></template>);
+    await render(
+      <template>
+        <motion.div id="no-anchor" @layout={{true}} @layoutAnchor={{false}} />
+      </template>,
+    );
     assert.false(projectionOf('no-anchor').options.layoutAnchor);
   });
 
   test('keeps layoutAnchor undefined when the prop is absent', async function (assert) {
-    await render(<template><motion.div id="default-anchor" @layout={{true}} /></template>);
-    assert.strictEqual(projectionOf('default-anchor').options.layoutAnchor, undefined);
+    await render(
+      <template><motion.div id="default-anchor" @layout={{true}} /></template>,
+    );
+    assert.strictEqual(
+      projectionOf('default-anchor').options.layoutAnchor,
+      undefined,
+    );
   });
 });
 
@@ -76,14 +99,38 @@ module('ported | vue | layout parity', function (hooks) {
   setupRenderingTest(hooks);
 
   test('skips initial only when a layoutId takeover has an initial and an existing lead', async function (assert) {
-    await render(<template>
-      <motion.div @layoutId="shared" @initial={{false}} @animate={{hash opacity=1}} />
-    </template>);
-    await render(<template>
-      <motion.div @layoutId="shared" @initial={{false}} @animate={{hash opacity=1}} />
-      <motion.div id="takeover" @layoutId="shared" @initial={{hash opacity=0}} @animate={{hash opacity=1}} @transition={{hash duration=10}} />
-      <motion.div id="entering" @layoutId="entering" @initial={{hash opacity=0}} @animate={{hash opacity=1}} @transition={{hash duration=10}} />
-    </template>);
+    await render(
+      <template>
+        <motion.div
+          @layoutId="shared"
+          @initial={{false}}
+          @animate={{hash opacity=1}}
+        />
+      </template>,
+    );
+    await render(
+      <template>
+        <motion.div
+          @layoutId="shared"
+          @initial={{false}}
+          @animate={{hash opacity=1}}
+        />
+        <motion.div
+          id="takeover"
+          @layoutId="shared"
+          @initial={{hash opacity=0}}
+          @animate={{hash opacity=1}}
+          @transition={{hash duration=10}}
+        />
+        <motion.div
+          id="entering"
+          @layoutId="entering"
+          @initial={{hash opacity=0}}
+          @animate={{hash opacity=1}}
+          @transition={{hash duration=10}}
+        />
+      </template>,
+    );
     assert.strictEqual(el('takeover').style.opacity, '1');
     assert.strictEqual(el('entering').style.opacity, '0');
   });
@@ -99,11 +146,19 @@ module('ported | vue | layout parity', function (hooks) {
       }
     }
     const s = new S();
-    await render(<template>
-      {{#each (array s.key) key="@identity"}}
-        <motion.div id="box" style="width: 100px; height: 100px" @layoutId="box" @animate={{s.animate}} @transition={{hash type=false}} />
-      {{/each}}
-    </template>);
+    await render(
+      <template>
+        {{#each (array s.key) key="@identity"}}
+          <motion.div
+            id="box"
+            style="width: 100px; height: 100px"
+            @layoutId="box"
+            @animate={{s.animate}}
+            @transition={{hash type=false}}
+          />
+        {{/each}}
+      </template>,
+    );
     s.step = 1;
     await settled();
     // With a projection node, Motion writes the scale as `scale(2, 2)`.
@@ -120,10 +175,17 @@ module('ported | vue | layout parity', function (hooks) {
       @tracked layoutId: string | undefined = undefined;
     }
     const s = new S();
-    await render(<template>
-      <LayoutGroup><motion.div id="box" @layout={{s.layout}} @layoutId={{s.layoutId}} /></LayoutGroup>
-    </template>);
-    const group = findBlock<LayoutGroupValue>(el('box'), 'layoutGroup')!.value.group!;
+    await render(
+      <template>
+        <LayoutGroup><motion.div
+            id="box"
+            @layout={{s.layout}}
+            @layoutId={{s.layoutId}}
+          /></LayoutGroup>
+      </template>,
+    );
+    const group = findBlock<LayoutGroupValue>(el('box'), 'layoutGroup')!.value
+      .group!;
     const added: unknown[] = [];
     const removed: unknown[] = [];
     const { add, remove } = group;

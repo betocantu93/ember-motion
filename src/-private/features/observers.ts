@@ -2,17 +2,17 @@
  * Ported from framer-motion (https://github.com/motiondivision/motion), MIT License,
  * Copyright (c) 2018 Framer B.V. Adapted for ember-motion.
  */
-type IntersectionHandler = (entry: IntersectionObserverEntry) => void
+type IntersectionHandler = (entry: IntersectionObserverEntry) => void;
 
 /**
  * An element's handler, or its handlers once there's more than one, so
  * the usual single handler costs no Set.
  */
-type ElementHandlers = IntersectionHandler | Set<IntersectionHandler>
+type ElementHandlers = IntersectionHandler | Set<IntersectionHandler>;
 
 export interface SharedObserver {
-    observer: IntersectionObserver
-    handlers: WeakMap<Element, ElementHandlers>
+  observer: IntersectionObserver;
+  handlers: WeakMap<Element, ElementHandlers>;
 }
 
 /**
@@ -21,91 +21,92 @@ export interface SharedObserver {
  * Observers are stored per root, under their serialised settings.
  */
 const observers = new WeakMap<
-    Element | Document,
-    { [key: string]: SharedObserver }
->()
+  Element | Document,
+  { [key: string]: SharedObserver }
+>();
 
 export function getObserver({ root, ...options }: IntersectionObserverInit) {
-    const lookupRoot = root || document
+  const lookupRoot = root || document;
 
-    let rootObservers = observers.get(lookupRoot)
-    if (!rootObservers) observers.set(lookupRoot, (rootObservers = {}))
+  let rootObservers = observers.get(lookupRoot);
+  if (!rootObservers) observers.set(lookupRoot, (rootObservers = {}));
 
-    const key = JSON.stringify(options)
+  const key = JSON.stringify(options);
 
-    if (!rootObservers[key]) {
-        const handlers = new WeakMap<Element, ElementHandlers>()
-        rootObservers[key] = {
-            handlers,
-            observer: new IntersectionObserver(
-                (entries) => {
-                    for (let i = 0; i < entries.length; i++) {
-                        const entry = entries[i]!
-                        const handler = handlers.get(entry.target)
-                        typeof handler === "function"
-                            ? handler(entry)
-                            : handler?.forEach((h) => h(entry))
-                    }
-                },
-                { root, ...options }
-            ),
-        }
-    }
+  if (!rootObservers[key]) {
+    const handlers = new WeakMap<Element, ElementHandlers>();
+    rootObservers[key] = {
+      handlers,
+      observer: new IntersectionObserver(
+        (entries) => {
+          for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i]!;
+            const handler = handlers.get(entry.target);
+            if (typeof handler === 'function') handler(entry);
+            else handler?.forEach((h) => h(entry));
+          }
+        },
+        { root, ...options },
+      ),
+    };
+  }
 
-    return rootObservers[key]
+  return rootObservers[key];
 }
 
 export function observe(
-    { observer, handlers }: SharedObserver,
-    element: Element,
-    handler: IntersectionHandler
+  { observer, handlers }: SharedObserver,
+  element: Element,
+  handler: IntersectionHandler,
 ) {
-    const current = handlers.get(element)
+  const current = handlers.get(element);
 
-    if (current) {
-        /**
-         * Observe the element again, so this handler is told whether it's
-         * in view. Handlers already watching it ignore the unchanged entry.
-         */
-        observer.unobserve(element)
-        typeof current === "function"
-            ? handlers.set(element, new Set([current, handler]))
-            : current.add(handler)
+  if (current) {
+    /**
+     * Observe the element again, so this handler is told whether it's
+     * in view. Handlers already watching it ignore the unchanged entry.
+     */
+    observer.unobserve(element);
+    if (typeof current === 'function') {
+      handlers.set(element, new Set([current, handler]));
     } else {
-        handlers.set(element, handler)
+      current.add(handler);
     }
+  } else {
+    handlers.set(element, handler);
+  }
 
-    observer.observe(element)
+  observer.observe(element);
 }
 
 export function unobserve(
-    { observer, handlers }: SharedObserver,
-    element: Element,
-    handler: IntersectionHandler
+  { observer, handlers }: SharedObserver,
+  element: Element,
+  handler: IntersectionHandler,
 ) {
-    const current = handlers.get(element)
-    if (!current) return
+  const current = handlers.get(element);
+  if (!current) return;
 
-    /**
-     * A handler that's no longer the element's, as after the element was
-     * observed again, leaves it alone.
-     */
-    if (typeof current === "function") {
-        if (current !== handler) return
-    } else if (!current.delete(handler) || current.size) {
-        return
-    }
+  /**
+   * A handler that's no longer the element's, as after the element was
+   * observed again, leaves it alone.
+   */
+  if (typeof current === 'function') {
+    if (current !== handler) return;
+  } else if (!current.delete(handler) || current.size) {
+    return;
+  }
 
-    handlers.delete(element)
-    observer.unobserve(element)
+  handlers.delete(element);
+  observer.unobserve(element);
 }
 
 export function observeIntersection(
-    element: Element,
-    options: IntersectionObserverInit,
-    handler: IntersectionHandler
+  element: Element,
+  options: IntersectionObserverInit,
+  handler: IntersectionHandler,
 ) {
-    const shared = getObserver(options)
-    observe(shared, element, handler)
-    return () => unobserve(shared, element, handler)
+  const shared = getObserver(options);
+  observe(shared, element, handler);
+  return () => unobserve(shared, element, handler);
 }

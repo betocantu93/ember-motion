@@ -6,9 +6,18 @@ import { htmlSafe } from '@ember/template';
 import { motion } from 'ember-motion';
 
 const tile = (color: string) =>
-  htmlSafe(`width: 70px; height: 70px; border-radius: 16px; background: ${color}`);
+  htmlSafe(
+    `width: 70px; height: 70px; border-radius: 16px; background: ${color}`,
+  );
 
-const colors = ['#ffb224', '#ff8a1f', '#ff5a1f', '#ff2e63', '#d81b72', '#a01860'];
+const colors = [
+  '#ffb224',
+  '#ff8a1f',
+  '#ff5a1f',
+  '#ff2e63',
+  '#d81b72',
+  '#a01860',
+];
 
 function shuffle<T>(items: T[]) {
   const copy = [...items];
@@ -26,7 +35,9 @@ export default class Shuffle extends Component {
 
   <template>
     <div class="stage-col">
-      <div style="display: grid; grid-template-columns: repeat(3, 70px); gap: 12px">
+      <div
+        style="display: grid; grid-template-columns: repeat(3, 70px); gap: 12px"
+      >
         {{#each this.colors key="@identity" as |color|}}
           <motion.div
             style={{tile color}}
@@ -35,7 +46,11 @@ export default class Shuffle extends Component {
           />
         {{/each}}
       </div>
-      <button type="button" class="btn primary" {{on "click" this.shuffle}}>Shuffle</button>
+      <button
+        type="button"
+        class="btn primary"
+        {{on "click" this.shuffle}}
+      >Shuffle</button>
     </div>
   </template>
 }

@@ -31,7 +31,11 @@ const equalizer = modifier((row: HTMLElement) => {
 <template>
   <div class="stage-row" style="--demo-gap: 8px; height: 140px" {{equalizer}}>
     {{#each (array 1 2 3 4 5 6 7 8 9) as |n|}}
-      <div class="bar" data-n={{n}} style="width: 18px; height: 120px; border-radius: 9px; background: var(--em-gradient); transform-origin: bottom"></div>
+      <div
+        class="bar"
+        data-n={{n}}
+        style="width: 18px; height: 120px; border-radius: 9px; background: var(--em-gradient); transform-origin: bottom"
+      ></div>
     {{/each}}
   </div>
 </template>

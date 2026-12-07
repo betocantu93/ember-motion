@@ -91,7 +91,10 @@ module('ported(react) | motion | values prop', function (hooks) {
     await nextFrame();
     const element = byTestId('el');
     assert.strictEqual(x.get(), 35);
-    assert.strictEqual(element.style.transform, 'translateX(35px) translateY(35px)');
+    assert.strictEqual(
+      element.style.transform,
+      'translateX(35px) translateY(35px)',
+    );
     assert.notOk(element.getAttribute('style')?.includes('distance'));
   });
 
@@ -116,13 +119,22 @@ module('ported(react) | motion | values prop', function (hooks) {
     await promise;
     await nextFrame();
     assert.strictEqual(x.get(), 50);
-    assert.strictEqual(byTestId('el').style.transform, 'scale(2) translateX(50px)');
+    assert.strictEqual(
+      byTestId('el').style.transform,
+      'scale(2) translateX(50px)',
+    );
   });
 
   test('Is defensive against undefined motion values', async function (assert) {
     const values = { x: undefined };
     await render(
-      <template><motion.div @animate={{hash x=1}} @initial={{hash x=0}} @values={{values}} /></template>,
+      <template>
+        <motion.div
+          @animate={{hash x=1}}
+          @initial={{hash x=0}}
+          @values={{values}}
+        />
+      </template>,
     );
     assert.ok(true);
   });

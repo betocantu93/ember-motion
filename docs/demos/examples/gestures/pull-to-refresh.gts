@@ -4,10 +4,21 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { hash } from '@ember/helper';
-import { motion, animate, trackedValue, useMotionValue, useTransform } from 'ember-motion';
+import {
+  motion,
+  animate,
+  trackedValue,
+  useMotionValue,
+  useTransform,
+} from 'ember-motion';
 
 const THRESHOLD = 64;
-const fresh = ['Fog lifting over the ridge', 'Fresh tracks by the creek', 'Coffee is on at camp', 'Trail crew fixed the bridge'];
+const fresh = [
+  'Fog lifting over the ridge',
+  'Fresh tracks by the creek',
+  'Coffee is on at camp',
+  'Trail crew fixed the bridge',
+];
 
 export default class PullToRefresh extends Component {
   @tracked notes = [
@@ -42,7 +53,10 @@ export default class PullToRefresh extends Component {
     animate(this.y, THRESHOLD, { type: 'spring', stiffness: 300, damping: 26 });
     await new Promise((resolve) => setTimeout(resolve, 1300));
     const id = this.notes[0]!.id + 1;
-    this.notes = [{ id, text: fresh[id % fresh.length]!, time: 'now' }, ...this.notes].slice(0, 5);
+    this.notes = [
+      { id, text: fresh[id % fresh.length]!, time: 'now' },
+      ...this.notes,
+    ].slice(0, 5);
     this.isRefreshing = false;
     animate(this.y, 0, { type: 'spring', stiffness: 260, damping: 24 });
   };
@@ -51,8 +65,15 @@ export default class PullToRefresh extends Component {
     <div class="ex-pull">
       <header>Trail notes</header>
       <div class="viewport">
-        <motion.div class="indicator {{if this.isRefreshing 'busy'}}" @style={{hash y=this.indicatorY opacity=this.reveal}}>
-          <motion.svg viewBox="0 0 24 24" aria-hidden="true" @style={{hash rotate=this.spin}}>
+        <motion.div
+          class="indicator {{if this.isRefreshing 'busy'}}"
+          @style={{hash y=this.indicatorY opacity=this.reveal}}
+        >
+          <motion.svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            @style={{hash rotate=this.spin}}
+          >
             <path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5" />
           </motion.svg>
           <span role="status">{{this.status}}</span>
@@ -84,40 +105,116 @@ export default class PullToRefresh extends Component {
 
     <style>
       .ex-pull {
-        width: 300px; border-radius: 26px; overflow: hidden;
-        background: var(--demo-surface, #fff); border: 1px solid var(--vp-c-divider);
-        box-shadow: 0 1px 2px rgba(60, 30, 10, 0.06), 0 24px 48px -24px rgba(60, 30, 10, 0.4);
+        width: 300px;
+        border-radius: 26px;
+        overflow: hidden;
+        background: var(--demo-surface, #fff);
+        border: 1px solid var(--vp-c-divider);
+        box-shadow:
+          0 1px 2px rgba(60, 30, 10, 0.06),
+          0 24px 48px -24px rgba(60, 30, 10, 0.4);
       }
-      :root.dark .ex-pull { background: #1f1a18; box-shadow: 0 24px 48px -24px #000; }
+      :root.dark .ex-pull {
+        background: #1f1a18;
+        box-shadow: 0 24px 48px -24px #000;
+      }
       .ex-pull header {
-        position: relative; z-index: 1; padding: 14px 18px 12px; font-size: 16px; font-weight: 750; letter-spacing: -0.01em;
-        color: var(--vp-c-text-1); background: inherit; border-bottom: 1px solid var(--vp-c-divider);
-      }
-      .ex-pull .viewport { position: relative; height: 290px; overflow: hidden; background: rgba(var(--em-glow), 0.07); }
-      .ex-pull .indicator {
-        position: absolute; top: 0; left: 0; right: 0; height: 44px;
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        font-size: 12.5px; font-weight: 600; color: var(--vp-c-brand-1);
-      }
-      .ex-pull .indicator svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-      .ex-pull .indicator.busy svg { animation: ex-pull-spin 0.7s linear infinite; }
-      @keyframes ex-pull-spin { to { rotate: 360deg; } }
-      .ex-pull .feed {
-        list-style: none; margin: 0; padding: 0; min-height: 100%;
-        background: var(--demo-surface, #fff); cursor: grab; touch-action: none; user-select: none;
-        box-shadow: 0 -10px 20px -14px rgba(60, 30, 10, 0.35);
-      }
-      :root.dark .ex-pull .feed { background: #1f1a18; }
-      .ex-pull .feed:active { cursor: grabbing; }
-      .ex-pull li {
-        display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 18px;
-        font-size: 13.5px; font-weight: 550; color: var(--vp-c-text-1);
+        position: relative;
+        z-index: 1;
+        padding: 14px 18px 12px;
+        font-size: 16px;
+        font-weight: 750;
+        letter-spacing: -0.01em;
+        color: var(--vp-c-text-1);
+        background: inherit;
         border-bottom: 1px solid var(--vp-c-divider);
       }
-      .ex-pull li + li { margin-top: 0; }
-      .ex-pull li i { flex: none; width: 30px; height: 30px; border-radius: 10px; background: var(--em-gradient); opacity: 0.9; }
-      .ex-pull li span { flex: 1; min-width: 0; line-height: 1.35; }
-      .ex-pull li time { font-size: 12px; font-weight: 500; color: var(--vp-c-text-3); }
+      .ex-pull .viewport {
+        position: relative;
+        height: 290px;
+        overflow: hidden;
+        background: rgba(var(--em-glow), 0.07);
+      }
+      .ex-pull .indicator {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--vp-c-brand-1);
+      }
+      .ex-pull .indicator svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ex-pull .indicator.busy svg {
+        animation: ex-pull-spin 0.7s linear infinite;
+      }
+      @keyframes ex-pull-spin {
+        to {
+          rotate: 360deg;
+        }
+      }
+      .ex-pull .feed {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--demo-surface, #fff);
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        box-shadow: 0 -10px 20px -14px rgba(60, 30, 10, 0.35);
+      }
+      :root.dark .ex-pull .feed {
+        background: #1f1a18;
+      }
+      .ex-pull .feed:active {
+        cursor: grabbing;
+      }
+      .ex-pull li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        font-weight: 550;
+        color: var(--vp-c-text-1);
+        border-bottom: 1px solid var(--vp-c-divider);
+      }
+      .ex-pull li + li {
+        margin-top: 0;
+      }
+      .ex-pull li i {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        background: var(--em-gradient);
+        opacity: 0.9;
+      }
+      .ex-pull li span {
+        flex: 1;
+        min-width: 0;
+        line-height: 1.35;
+      }
+      .ex-pull li time {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--vp-c-text-3);
+      }
     </style>
   </template>
 }

@@ -18,14 +18,22 @@ export function readProps(named: Named): MotionProps {
     if (key === '__props' || componentOnly.has(key)) continue;
     const value = source[key];
     // Motion values, elements, refs and controls pass through untouched.
-    props[key] = key === 'style' || key === 'initial' || key === 'animate' ||
-      key === 'exit' || key === 'variants' || key === 'transition' ||
-      key.startsWith('while') || key === 'viewport' || key === 'dragTransition' ||
-      key === 'dragElastic' || key === 'tap'
-      ? snapshotValue(value)
-      : value;
+    props[key] =
+      key === 'style' ||
+      key === 'initial' ||
+      key === 'animate' ||
+      key === 'exit' ||
+      key === 'variants' ||
+      key === 'transition' ||
+      key.startsWith('while') ||
+      key === 'viewport' ||
+      key === 'dragTransition' ||
+      key === 'dragElastic' ||
+      key === 'tap'
+        ? snapshotValue(value)
+        : value;
   }
-  return props as MotionProps;
+  return props;
 }
 
 interface Bucket {
@@ -57,7 +65,7 @@ class MotionModifierManager {
     consumeConfig(element);
     const state = new MotionState(
       element as HTMLElement | SVGElement,
-      readProps(args.named) as never,
+      readProps(args.named),
     );
     state.liveArgs = (args.named.__props as Named | undefined) ?? args.named;
     bucket.state = state;
@@ -65,7 +73,7 @@ class MotionModifierManager {
 
   updateModifier(bucket: Bucket, args: { named: Named }) {
     if (bucket.element) consumeConfig(bucket.element);
-    bucket.state?.setProps(readProps(args.named) as never);
+    bucket.state?.setProps(readProps(args.named));
   }
 
   destroyModifier(bucket: Bucket) {

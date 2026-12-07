@@ -10,7 +10,10 @@ export default defineConfig({
   resolve: {
     alias: [
       // Tests and the demo app import the addon by its package name.
-      { find: /^ember-motion$/, replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url)) },
+      {
+        find: /^ember-motion$/,
+        replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
+      },
     ],
   },
   plugins: [

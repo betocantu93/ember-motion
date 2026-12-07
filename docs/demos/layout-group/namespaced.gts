@@ -7,9 +7,13 @@ import { motion, LayoutGroup } from 'ember-motion';
 const eq = (a: unknown, b: unknown) => a === b;
 
 class Tabs extends Component<{ Args: { tabs: string[] } }> {
-  @tracked selected = this.args.tabs[0];
+  @tracked picked?: string;
 
-  select = (tab: string) => (this.selected = tab);
+  get selected() {
+    return this.picked ?? this.args.tabs[0];
+  }
+
+  select = (tab: string) => (this.picked = tab);
 
   <template>
     <nav class="stage-row" style="--demo-gap: 4px">
@@ -28,7 +32,13 @@ class Tabs extends Component<{ Args: { tabs: string[] } }> {
               @transition={{hash type="spring" visualDuration=0.3 bounce=0.2}}
             />
           {{/if}}
-          <span style="position: relative; z-index: 1; color: {{if (eq tab this.selected) '#fff' 'inherit'}}">{{tab}}</span>
+          <span
+            style="position: relative; z-index: 1; color: {{if
+              (eq tab this.selected)
+              '#fff'
+              'inherit'
+            }}"
+          >{{tab}}</span>
         </button>
       {{/each}}
     </nav>

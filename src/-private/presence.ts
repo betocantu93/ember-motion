@@ -97,7 +97,10 @@ export class PresenceChild {
     this.context = this.makeContext(true, initial);
   }
 
-  makeContext(isPresent: boolean, initial: false | undefined): PresenceContextProps {
+  makeContext(
+    isPresent: boolean,
+    initial: false | undefined,
+  ): PresenceContextProps {
     return {
       id: this.id,
       isPresent,
@@ -133,7 +136,11 @@ export class PresenceChild {
     for (const done of this.exits.values()) if (!done) return;
 
     for (const state of this.states) {
-      if (state.props.layoutId !== undefined && isLayoutHandoffPending(state.projection)) return;
+      if (
+        state.props.layoutId !== undefined &&
+        isLayoutHandoffPending(state.projection)
+      )
+        return;
     }
 
     this.isComplete = true;
@@ -159,7 +166,9 @@ export class Presence {
     this.block = new ContextBlock('presence', this);
     this.getOptions = getOptions;
     // Children rendered with this presence's first render keep initial={false}.
+    // eslint-disable-next-line ember/no-runloop -- waits for the render after the first one
     schedule('afterRender', () =>
+      // eslint-disable-next-line ember/no-runloop -- see above
       schedule('afterRender', () => {
         this.isInitialRender = false;
       }),
@@ -191,7 +200,9 @@ export class Presence {
     let child = this.children.get(root);
     if (!child || child.isExiting) {
       const initial =
-        this.isInitialRender && this.options.initial === false ? false : undefined;
+        this.isInitialRender && this.options.initial === false
+          ? false
+          : undefined;
       child = new PresenceChild(this, root, initial);
       this.children.set(root, child);
     }
@@ -208,7 +219,8 @@ export class Presence {
   readonly id = `presence-group-${childId++}`;
 
   private connectParent() {
-    if (!this.options.propagate || this.parentChild || !this.block.start) return;
+    if (!this.options.propagate || this.parentChild || !this.block.start)
+      return;
     const parent = findBlock<Presence>(this.block.start, 'presence')?.value;
     const parentChild = parent?.childFor(this.block.start);
     if (!parent || !parentChild) return;
@@ -343,7 +355,7 @@ export class Presence {
     if (!this.block.isConnected || child.root.isConnected) return false;
 
     const pending = this.observer?.takeRecords();
-    pending && this.record(pending);
+    if (pending) this.record(pending);
 
     const removal = this.removals.get(child.root);
     if (!removal || !child.hasExitWork) return false;
@@ -405,7 +417,7 @@ export class Presence {
         layoutTracker.willUpdate(state);
         if (!projection.relegate()) {
           frame.postRender(() => {
-            projection.getStack()?.members.length || child.checkComplete();
+            if (!projection.getStack()?.members.length) child.checkComplete();
           });
         }
       }
@@ -446,8 +458,12 @@ export class Presence {
      */
     const after = root.getBoundingClientRect();
     // Screen pixels to the offsetParent's CSS pixels, should it be scaled.
-    const scaleX = parent ? parent.getBoundingClientRect().width / parent.offsetWidth || 1 : 1;
-    const scaleY = parent ? parent.getBoundingClientRect().height / parent.offsetHeight || 1 : 1;
+    const scaleX = parent
+      ? parent.getBoundingClientRect().width / parent.offsetWidth || 1
+      : 1;
+    const scaleY = parent
+      ? parent.getBoundingClientRect().height / parent.offsetHeight || 1
+      : 1;
     const dx = (box.left - after.left) / scaleX;
     const dy = (box.top - after.top) / scaleY;
     if (Math.abs(dx) > 0.5) {
@@ -512,7 +528,11 @@ export class Presence {
      * before the parent's exit starts, so check again after the render.
      */
     if (this.parentChild && !this.parent?.isDestroyed && !this.isDestroyed) {
-      if (this.parentChild.isExiting && !this.parentChild.isComplete && this.exiting.size) {
+      if (
+        this.parentChild.isExiting &&
+        !this.parentChild.isComplete &&
+        this.exiting.size
+      ) {
         this.pendingDestroy = true;
         return;
       }
@@ -520,7 +540,12 @@ export class Presence {
         this.pendingDestroy = true;
         afterFlush(() => {
           if (this.isDestroyed) return;
-          if (this.parentChild?.isExiting && !this.parentChild.isComplete && this.exiting.size) return;
+          if (
+            this.parentChild?.isExiting &&
+            !this.parentChild.isComplete &&
+            this.exiting.size
+          )
+            return;
           this.destroy();
         });
         return;
@@ -558,7 +583,6 @@ function isLayoutHandoffPending(projection: unknown) {
   const node = projection as ProjectionLike | undefined;
   const animation = node?.currentAnimation;
   if (!animation || animation.state === 'finished') return false;
-  const lead = node!.getStack?.()?.lead;
+  const lead = node.getStack?.()?.lead;
   return !lead || lead === node || lead.currentAnimation === animation;
 }
-

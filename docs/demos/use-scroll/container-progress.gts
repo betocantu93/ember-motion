@@ -21,7 +21,11 @@ export default class ContainerProgress extends Component {
         style="height: 6px; border-radius: 3px; background: var(--em-gradient); margin-bottom: 10px"
         @style={{hash scaleX=this.scroll.scrollYProgress originX=0}}
       />
-      <div class="card" style="width: 100%; height: 190px; overflow-y: auto" {{this.container}}>
+      <div
+        class="card"
+        style="width: 100%; height: 190px; overflow-y: auto"
+        {{this.container}}
+      >
         {{#each paragraphs as |text|}}
           <p style="margin: 0 0 14px">{{text}}</p>
         {{/each}}

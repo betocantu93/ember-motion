@@ -26,11 +26,18 @@ export default class Attributes extends Component {
           rx="6"
           fill="#ffb224"
           @initial={{false}}
-          @animate={{hash attrX=(if this.isOn 20 270) rotate=(if this.isOn 0 180)}}
+          @animate={{hash
+            attrX=(if this.isOn 20 270)
+            rotate=(if this.isOn 0 180)
+          }}
           @transition={{hash duration=0.8}}
         />
       </svg>
-      <button type="button" class="btn primary" {{on "click" this.toggle}}>Toggle</button>
+      <button
+        type="button"
+        class="btn primary"
+        {{on "click" this.toggle}}
+      >Toggle</button>
     </div>
   </template>
 }

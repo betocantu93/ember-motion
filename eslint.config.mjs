@@ -95,6 +95,20 @@ export default defineConfig([
       },
       ember.configs.gts,
     ],
+    rules: {
+      // `const { omitted, ...rest } = props` drops keys; a leading `_` marks
+      // a binding that's kept on purpose (e.g. a modifier argument read only
+      // so the modifier re-runs when it changes).
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          ignoreRestSiblings: true,
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+        },
+      ],
+    },
   },
   {
     files: ['src/**/*'],
@@ -158,17 +172,33 @@ export default defineConfig([
       // Demos are self-contained teaching examples: small inline styles
       // keep each one readable in a single file.
       'ember/template-no-inline-styles': 'off',
+      // Each demo ships its own scoped <style> block, and binds computed
+      // style strings, so it can be read and copied as one file.
+      'ember/template-no-forbidden-elements': 'off',
+      'ember/template-style-concatenation': 'off',
+      // Drag handles and press gestures must start on pointerdown.
+      'ember/template-no-pointer-down-event-binding': 'off',
+      // The rule only knows plain HTML tags: it reports <motion.span>,
+      // <motion.svg> internals and decorative <i> children of switches,
+      // tabs and role="img" figures as semantic, though they render as
+      // plain spans, divs and SVG shapes.
+      'ember/template-require-presentational-children': 'off',
     },
   },
   /**
    * Tests ported from framer-motion and motion-v keep their upstream shape:
-   * they lay out fixtures with inline styles, drive the run loop and pass
-   * handlers straight to elements.
+   * they lay out fixtures with inline styles, drive the run loop, pass
+   * handlers straight to elements (onClick on a div, onPointerDown to start
+   * drag controls) and stub globals they restore afterwards.
    */
   {
     files: ['tests/ported/**/*'],
     rules: {
       'ember/template-no-inline-styles': 'off',
+      'ember/template-style-concatenation': 'off',
+      'ember/template-no-invalid-interactive': 'off',
+      'ember/template-no-pointer-down-event-binding': 'off',
+      '@typescript-eslint/unbound-method': 'off',
       'ember/no-runloop': 'off',
       'ember/template-no-passed-in-event-handlers': 'off',
       '@typescript-eslint/no-this-alias': 'off',

@@ -28,8 +28,16 @@ export default class Orchestrate extends Component {
         {{/each}}
       </div>
       <div class="stage-row">
-        <button type="button" class="btn primary" {{on "click" this.wave}}>Start</button>
-        <button type="button" class="btn" {{on "click" this.reset}}>Reset</button>
+        <button
+          type="button"
+          class="btn primary"
+          {{on "click" this.wave}}
+        >Start</button>
+        <button
+          type="button"
+          class="btn"
+          {{on "click" this.reset}}
+        >Reset</button>
       </div>
     </div>
   </template>
