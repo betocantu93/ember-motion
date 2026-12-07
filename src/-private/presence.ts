@@ -15,12 +15,23 @@
  */
 import { frame, type PresenceContextProps } from 'motion-dom';
 import { schedule } from '@ember/runloop';
-import { ContextBlock } from './context.ts';
-import { addBeforeRender } from './scheduler.ts';
+import { ContextBlock, findBlock } from './context.ts';
+import { addBeforeRender, afterFlush } from './scheduler.ts';
 import { layoutTracker } from './layout.ts';
 import { mountStates, type MotionState } from './state.ts';
 
 export type PresenceMode = 'sync' | 'wait' | 'popLayout';
+
+/** A popLayout child's layout, measured before Glimmer re-renders. */
+interface PopBox {
+  width: number;
+  height: number;
+  offsetTop: number;
+  offsetLeft: number;
+  /** Viewport position, to correct for the offsetParent moving. */
+  left: number;
+  top: number;
+}
 
 export interface PresenceOptions {
   initial?: boolean;
@@ -29,6 +40,30 @@ export interface PresenceOptions {
   onExitComplete?: () => void;
   anchorX?: 'left' | 'right';
   anchorY?: 'top' | 'bottom';
+  /**
+   * Run the exits of this presence's children when a parent
+   * `<AnimatePresence>` removes it, and hold up the parent's exit until
+   * they're done.
+   */
+  propagate?: boolean;
+}
+
+/**
+ * Something inside a presence child whose teardown can wait for the child's
+ * exit: a motion element, a `usePresence` handle or a nested, propagating
+ * `<AnimatePresence>`.
+ */
+export interface PresenceMember {
+  presenceChild?: PresenceChild;
+  isWaiting?: boolean;
+  destroy(): void;
+}
+
+/**
+ * A `usePresence` handle, told when its presence child starts to exit.
+ */
+export interface PresenceListener {
+  exit(context: PresenceContextProps): void;
 }
 
 interface Removal {
@@ -44,8 +79,12 @@ export class PresenceChild {
   readonly presence: Presence;
   /** Every motion element inside this child. */
   readonly states = new Set<MotionState>();
-  /** Elements whose teardown waits for the exit to finish. */
-  readonly deferred = new Set<MotionState>();
+  /** Members whose teardown waits for the exit to finish. */
+  readonly deferred = new Set<PresenceMember>();
+  /** `usePresence` handles inside this child. */
+  readonly listeners = new Set<PresenceListener>();
+  /** Nested `<AnimatePresence propagate>`s inside this child. */
+  readonly nested = new Set<Presence>();
   /** Exit animations to wait for, by id: true once complete. */
   readonly exits = new Map<string | number, boolean>();
   context: PresenceContextProps;
@@ -94,14 +133,7 @@ export class PresenceChild {
     for (const done of this.exits.values()) if (!done) return;
 
     for (const state of this.states) {
-      const projection = state.projection;
-      if (
-        state.props.layoutId !== undefined &&
-        projection?.currentAnimation &&
-        (projection.currentAnimation as { state?: string }).state !== 'finished'
-      ) {
-        return;
-      }
+      if (state.props.layoutId !== undefined && isLayoutHandoffPending(state.projection)) return;
     }
 
     this.isComplete = true;
@@ -119,7 +151,7 @@ export class Presence {
   private removals = new WeakMap<Node, Removal>();
   private observer?: MutationObserver;
   private observed?: Node;
-  private boxes = new WeakMap<Node, DOMRect & { offsetTop: number; offsetLeft: number }>();
+  private boxes = new WeakMap<Node, PopBox>();
   private removeBeforeRender?: () => void;
   isDestroyed = false;
 
@@ -134,17 +166,24 @@ export class Presence {
     );
   }
 
+  /** Options as last read, for exits that outlive the component. */
+  private lastOptions: PresenceOptions = {};
+  /** Set once the `<AnimatePresence>` component is torn down. */
+  isComponentDestroyed = false;
+
   get options(): PresenceOptions {
-    return this.getOptions();
+    if (!this.isComponentDestroyed) this.lastOptions = this.getOptions();
+    return this.lastOptions;
   }
 
   /**
    * The presence child (top-level node in this block) that holds `element`.
    */
-  childFor(element: Element): PresenceChild | undefined {
+  childFor(element: Node): PresenceChild | undefined {
     const root = this.block.childContaining(element);
     if (!root) return undefined;
     this.observe();
+    this.connectParent();
     if (this.options.mode === 'popLayout' && !this.removeBeforeRender) {
       this.removeBeforeRender = addBeforeRender(() => this.measureChildren());
     }
@@ -159,6 +198,49 @@ export class Presence {
     return child;
   }
 
+  /**
+   * With `propagate`, join the presence child of the parent
+   * `<AnimatePresence>` this one sits in, so its exit waits for ours.
+   */
+  parent?: Presence;
+  parentChild?: PresenceChild;
+  private unregisterFromParent?: () => void;
+  readonly id = `presence-group-${childId++}`;
+
+  private connectParent() {
+    if (!this.options.propagate || this.parentChild || !this.block.start) return;
+    const parent = findBlock<Presence>(this.block.start, 'presence')?.value;
+    const parentChild = parent?.childFor(this.block.start);
+    if (!parent || !parentChild) return;
+    this.parent = parent;
+    this.parentChild = parentChild;
+    parentChild.nested.add(this);
+    this.unregisterFromParent = parentChild.context.register(this.id);
+  }
+
+  /** As a member of the parent presence child. */
+  get presenceChild() {
+    return this.parentChild;
+  }
+
+  /**
+   * The parent presence child started to exit: every child of ours exits
+   * too. They're still in the DOM, inside the parent's exiting node.
+   */
+  propagateExit() {
+    for (const [root, child] of [...this.children]) {
+      if (!root.isConnected || !child.hasExitWork) continue;
+      this.beginExit(child, null);
+    }
+    // Nothing to wait for: let the parent finish (after it has started).
+    if (!this.exiting.size) frame.postRender(() => this.checkPropagatedExit());
+  }
+
+  private checkPropagatedExit() {
+    if (this.exiting.size || !this.parentChild?.isExiting) return;
+    this.parentChild?.context.onExitComplete?.(this.id);
+  }
+
   private observe() {
     const container = this.block.container;
     if (!container || this.observed === container) return;
@@ -169,13 +251,22 @@ export class Presence {
   }
 
   private record(records: MutationRecord[]) {
+    /**
+     * Remember the neighbours each removed child had before this render,
+     * so it holds its place among the children it sat between (#3746).
+     * Nodes inserted earlier in the same render are skipped: Glimmer can
+     * insert entering children before removing the exiting ones.
+     */
+    const added = new Set<Node>();
     for (const record of records) {
+      let prev = record.previousSibling;
+      while (prev && added.has(prev)) prev = prev.previousSibling;
+      let next = record.nextSibling;
+      while (next && added.has(next)) next = next.nextSibling;
       record.removedNodes.forEach((node) => {
-        this.removals.set(node, {
-          prev: record.previousSibling,
-          next: record.nextSibling,
-        });
+        this.removals.set(node, { prev, next });
       });
+      record.addedNodes.forEach((node) => added.add(node));
     }
   }
 
@@ -183,13 +274,18 @@ export class Presence {
     if (this.options.mode !== 'popLayout') return;
     for (const [root] of this.children) {
       if (root instanceof HTMLElement && root.isConnected) {
-        const rect = root.getBoundingClientRect() as DOMRect & {
-          offsetTop: number;
-          offsetLeft: number;
-        };
-        rect.offsetTop = root.offsetTop;
-        rect.offsetLeft = root.offsetLeft;
-        this.boxes.set(root, rect);
+        // Layout size, as framer-motion's PopChild reads it: unaffected by
+        // transforms on the element or its ancestors.
+        const computed = getComputedStyle(root);
+        const { left, top } = root.getBoundingClientRect();
+        this.boxes.set(root, {
+          width: parseFloat(computed.width) || root.offsetWidth,
+          height: parseFloat(computed.height) || root.offsetHeight,
+          offsetTop: root.offsetTop,
+          offsetLeft: root.offsetLeft,
+          left,
+          top,
+        });
       }
     }
   }
@@ -214,9 +310,24 @@ export class Presence {
    * A motion element inside this presence was torn down. Returns `true` if
    * its teardown is deferred until its exit animation completes.
    */
-  handleRemoval(state: MotionState): boolean {
+  handleRemoval(state: PresenceMember): boolean {
     const child = state.presenceChild;
-    if (!child || this.isDestroyed) return false;
+    if (!child) return false;
+
+    /**
+     * A propagating presence removed along with its parent's child: let
+     * the parent start its exit, which starts ours.
+     */
+    if (
+      this.options.propagate &&
+      !this.block.isConnected &&
+      !child.isExiting &&
+      this.parent?.handleRemoval(this)
+    ) {
+      if (!child.isExiting) return false;
+    }
+
+    if (this.isDestroyed && !child.isExiting) return false;
 
     if (child.isExiting) {
       if (child.isComplete) return false;
@@ -242,32 +353,50 @@ export class Presence {
     return true;
   }
 
-  private beginExit(child: PresenceChild, removal: Removal) {
-    const container = this.block.container!;
+  private beginExit(child: PresenceChild, removal: Removal | null) {
     const { root } = child;
 
     // Put the node back where it was.
-    const { prev, next } = removal;
-    if (next && next.parentNode === container) {
-      container.insertBefore(root, next);
-    } else if (prev && prev.parentNode === container) {
-      container.insertBefore(root, prev.nextSibling);
-    } else {
-      container.insertBefore(root, this.block.end ?? null);
+    if (removal) {
+      const container = this.block.container!;
+      const { prev, next } = removal;
+      if (prev && prev.parentNode === container) {
+        container.insertBefore(root, prev.nextSibling);
+      } else if (next && next.parentNode === container) {
+        container.insertBefore(root, next);
+      } else {
+        container.insertBefore(root, this.block.end ?? null);
+      }
     }
 
     child.isExiting = true;
     this.exiting.add(child);
     this.children.delete(root);
 
-    if (root instanceof HTMLElement) {
+    if (root instanceof HTMLElement || root instanceof SVGElement) {
       root.setAttribute('data-motion-exiting', '');
       root.style.pointerEvents = 'none';
-      if (this.options.mode === 'popLayout') this.pop(root);
+      // An exiting element can't be focused, clicked or read by assistive
+      // tech, as in framer-motion's PopChild.
+      root.setAttribute('inert', '');
+      if (root instanceof HTMLElement && this.options.mode === 'popLayout') {
+        this.pop(root);
+      }
     }
 
     const context = child.makeContext(false, undefined);
     child.context = context;
+
+    /**
+     * Give every element the new context before any starts its exit: a
+     * parent's exit animates its variant children, which read `custom`
+     * from their own presence context (React updates the context during
+     * render, before the effects that start animations).
+     */
+    for (const state of child.states) {
+      state.presenceContext = context;
+      if (state.visualElement) state.visualElement.presenceContext = context;
+    }
 
     for (const state of child.states) {
       const projection = state.projection;
@@ -282,6 +411,8 @@ export class Presence {
       }
       state.setPresenceContext(context);
     }
+    for (const listener of child.listeners) listener.exit(context);
+    for (const nested of child.nested) nested.propagateExit();
 
     // Wait a frame so layout animations can start before checking.
     frame.postRender(() => child.checkComplete());
@@ -306,6 +437,33 @@ export class Presence {
     } else {
       style.top = `${box.offsetTop}px`;
     }
+
+    /**
+     * Popping the element out of the layout can move the offsetParent it's
+     * pinned to, e.g. a bottom-anchored or centred container shrinking
+     * around its remaining children (framer-motion #2348). Measure how far
+     * it moved and offset it back.
+     */
+    const after = root.getBoundingClientRect();
+    // Screen pixels to the offsetParent's CSS pixels, should it be scaled.
+    const scaleX = parent ? parent.getBoundingClientRect().width / parent.offsetWidth || 1 : 1;
+    const scaleY = parent ? parent.getBoundingClientRect().height / parent.offsetHeight || 1 : 1;
+    const dx = (box.left - after.left) / scaleX;
+    const dy = (box.top - after.top) / scaleY;
+    if (Math.abs(dx) > 0.5) {
+      if (anchorX === 'right' && parent) {
+        style.right = `${parseFloat(style.right) - dx}px`;
+      } else {
+        style.left = `${parseFloat(style.left) + dx}px`;
+      }
+    }
+    if (Math.abs(dy) > 0.5) {
+      if (anchorY === 'bottom' && parent) {
+        style.bottom = `${parseFloat(style.bottom) - dy}px`;
+      } else {
+        style.top = `${parseFloat(style.top) + dy}px`;
+      }
+    }
   }
 
   completeExit(child: PresenceChild) {
@@ -322,8 +480,12 @@ export class Presence {
     if (!this.exiting.size) {
       this.options.onExitComplete?.();
       this.releaseWaiting();
+      if (this.parentChild?.isExiting) this.checkPropagatedExit();
+      if (this.pendingDestroy) this.destroy();
     }
   }
+
+  private pendingDestroy = false;
 
   private releaseWaiting() {
     if (!this.waiting.length) return;
@@ -343,6 +505,31 @@ export class Presence {
   }
 
   destroy() {
+    if (this.isDestroyed) return;
+    /**
+     * A propagating presence that's exiting with its parent's child keeps
+     * going until its own children have animated out. Destructors can run
+     * before the parent's exit starts, so check again after the render.
+     */
+    if (this.parentChild && !this.parent?.isDestroyed && !this.isDestroyed) {
+      if (this.parentChild.isExiting && !this.parentChild.isComplete && this.exiting.size) {
+        this.pendingDestroy = true;
+        return;
+      }
+      if (!this.pendingDestroy && !this.parentChild.isExiting) {
+        this.pendingDestroy = true;
+        afterFlush(() => {
+          if (this.isDestroyed) return;
+          if (this.parentChild?.isExiting && !this.parentChild.isComplete && this.exiting.size) return;
+          this.destroy();
+        });
+        return;
+      }
+    }
+    this.pendingDestroy = false;
+    this.unregisterFromParent?.();
+    this.unregisterFromParent = undefined;
+    this.parentChild?.nested.delete(this);
     this.isDestroyed = true;
     this.observer?.disconnect();
     this.removeBeforeRender?.();
@@ -354,3 +541,24 @@ export class Presence {
     this.exiting.clear();
   }
 }
+
+type ProjectionLike = {
+  currentAnimation?: { state?: string };
+  getStack?(): { lead?: { currentAnimation?: unknown } } | undefined;
+};
+
+/**
+ * An exiting `layoutId` element stays until the element that took over its
+ * id has finished animating from it. motion-dom points the exiting node's
+ * `currentAnimation` at the new lead's animation, but if that lead is itself
+ * replaced mid-flight, the animation is stopped and never cleared. Only wait
+ * while the animation is still the stack lead's.
+ */
+function isLayoutHandoffPending(projection: unknown) {
+  const node = projection as ProjectionLike | undefined;
+  const animation = node?.currentAnimation;
+  if (!animation || animation.state === 'finished') return false;
+  const lead = node!.getStack?.()?.lead;
+  return !lead || lead === node || lead.currentAnimation === animation;
+}
+

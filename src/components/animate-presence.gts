@@ -14,6 +14,11 @@ export interface AnimatePresenceSignature {
     /** In `popLayout` mode, which edge exiting elements stay anchored to. */
     anchorX?: 'left' | 'right';
     anchorY?: 'top' | 'bottom';
+    /**
+     * When this `<AnimatePresence>` is removed by a parent
+     * `<AnimatePresence>`, run its children's exits too.
+     */
+    propagate?: boolean;
   };
   Blocks: { default: [] };
 }
@@ -37,10 +42,12 @@ export default class AnimatePresence extends Component<AnimatePresenceSignature>
     onExitComplete: this.args.onExitComplete,
     anchorX: this.args.anchorX,
     anchorY: this.args.anchorY,
+    propagate: this.args.propagate,
   }));
 
   willDestroy() {
     super.willDestroy();
+    this.presence.isComponentDestroyed = true;
     this.presence.destroy();
   }
 

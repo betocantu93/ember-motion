@@ -8,6 +8,7 @@ import {
   isMotionValue,
   isVariantLabel,
   isVariantNode,
+  rootProjectionNode,
   resolveMotionValue,
   resolveVariantFromProps,
   scrapeHTMLMotionValuesFromProps,
@@ -23,7 +24,7 @@ import { requestFlush, setFlushHandler } from './scheduler.ts';
 import { layoutTracker } from './layout.ts';
 import type { MotionProps } from './types.ts';
 import type { Presence, PresenceChild } from './presence.ts';
-import type { MotionConfigValue } from './config.ts';
+import { mergeConfigs, type MotionConfigValue } from './config.ts';
 import type { LayoutGroupValue } from './layout-group.ts';
 
 /**
@@ -101,8 +102,11 @@ export class MotionState {
   presenceChild?: PresenceChild;
   presenceContext: PresenceContextProps | null = null;
   config: MotionConfigValue = {};
+  private configBlocks: ContextBlock<'config', MotionConfigValue>[] = [];
   layoutGroup?: LayoutGroupValue;
   isCreated = false;
+  /** Mounted taking over an existing layoutId lead (see create()). */
+  private isLayoutTakeover = false;
   isMounted = false;
   isDestroyed = false;
   /** Waiting for `<AnimatePresence mode="wait">` to finish exiting. */
@@ -151,12 +155,8 @@ export class MotionState {
       'config',
       MotionConfigValue
     >[];
-    // Outer configs first, so inner ones override them.
-    const config: MotionConfigValue = {};
-    for (let i = configBlocks.length - 1; i >= 0; i--) {
-      Object.assign(config, configBlocks[i]!.value);
-    }
-    this.config = config;
+    this.configBlocks = configBlocks;
+    this.config = mergeConfigs(configBlocks.map((block) => block.value));
 
     const layoutGroupBlock = findBlock<LayoutGroupValue>(element, 'layoutGroup');
     this.layoutGroup = layoutGroupBlock?.value;
@@ -198,6 +198,7 @@ export class MotionState {
     if (props.layoutId !== undefined && this.layoutGroup?.id) {
       props.layoutId = `${this.layoutGroup.id}-${props.layoutId as string}`;
     }
+    if (this.isLayoutTakeover) props.initial = false;
 
     return props;
   }
@@ -214,7 +215,22 @@ export class MotionState {
     this.isCreated = true;
     this.resolveContext();
 
-    const props = (this.props = this.buildProps(this.rawProps));
+    let props = this.buildProps(this.rawProps);
+    /**
+     * Port of framer-motion #2362: an element that mounts with the layoutId
+     * of one that's already rendered takes over from it with a shared
+     * layout animation, so it mounts as if initial={false} (only when it has
+     * an initial, so removing its animate values still restores defaults).
+     */
+    if (
+      props.layoutId !== undefined &&
+      props.initial &&
+      rootProjectionNode.current?.sharedNodes.get(props.layoutId as string)?.lead
+    ) {
+      this.isLayoutTakeover = true;
+      props = this.buildProps(this.rawProps);
+    }
+    this.props = props;
     const parentElement = this.parent?.visualElement;
 
     const latestValues = this.makeLatestValues(props);
@@ -300,6 +316,8 @@ export class MotionState {
     const { visualElement } = this;
     if (!visualElement || !this.isMounted || this.isDestroyed) return;
 
+    // `<MotionConfig>` args may have changed (the modifier consumes them).
+    this.config = mergeConfigs(this.configBlocks.map((block) => block.value));
     const props = (this.props = this.buildProps(this.rawProps));
 
     if (
