@@ -6,7 +6,11 @@ export default defineConfig({
   description:
     'Production-grade animations for Ember. Declarative components, gestures, layout and scroll animations, powered by the Motion engine.',
   lang: 'en-US',
-  cleanUrls: true,
+  // DOCS_BASE builds a copy for hosting under an unknown sub-path (see
+  // scripts/relative-docs.mjs); that copy keeps `.html` links so reloads work
+  // on static hosts without rewrites.
+  base: process.env.DOCS_BASE ?? '/',
+  cleanUrls: !process.env.DOCS_BASE,
   appearance: true,
   lastUpdated: false,
 

@@ -3,3 +3,4 @@ node_modules
 .vitepress/cache
 public/demos
 demos/.only-*
+.vitepress/dist-portable

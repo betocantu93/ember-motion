@@ -5,6 +5,7 @@ aside: false
 ---
 
 <script setup>
+import { withBase } from 'vitepress';
 import { groups, total } from './gallery.ts';
 </script>
 
@@ -16,7 +17,7 @@ import { groups, total } from './gallery.ts';
 
 <h2 :id="group.id" tabindex="-1">{{ group.title }} <a class="header-anchor" :href="`#${group.id}`" :aria-label="`Permalink to ${group.title}`">&#8203;</a></h2>
 
-<p>{{ group.lede }} <a :href="`/docs/examples/${group.id}`">Open the page →</a></p>
+<p>{{ group.lede }} <a :href="withBase(`/docs/examples/${group.id}`)">Open the page →</a></p>
 
 <ExampleGallery :items="group.items" />
 

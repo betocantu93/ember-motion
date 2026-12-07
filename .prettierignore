@@ -14,3 +14,9 @@ config/ember-cli-update.json
 *.yml
 *.md
 *.html
+
+# generated docs output
+/docs/public/demos/
+/docs/.vitepress/dist/
+/docs/.vitepress/cache/
+/docs/.vitepress/dist-portable/
