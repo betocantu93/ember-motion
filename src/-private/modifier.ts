@@ -1,5 +1,6 @@
 import { capabilities, setModifierManager } from '@ember/modifier';
 import { MotionState, snapshotValue } from './state.ts';
+import { findBlocks } from './context.ts';
 import type { MotionProps } from './types.ts';
 
 type Named = Record<string, unknown>;
@@ -29,6 +30,19 @@ export function readProps(named: Named): MotionProps {
 
 interface Bucket {
   state?: MotionState;
+  element?: Element;
+}
+
+/**
+ * Read the args of every `<MotionConfig>` around `element`, so the modifier
+ * updates (and the element picks up the new config) when they change, as
+ * React re-renders context consumers.
+ */
+function consumeConfig(element: Element) {
+  for (const block of findBlocks(element, 'config')) {
+    const value = block.value as Record<string, unknown>;
+    for (const key of Object.keys(value)) snapshotValue(value[key]);
+  }
 }
 
 class MotionModifierManager {
@@ -39,6 +53,8 @@ class MotionModifierManager {
   }
 
   installModifier(bucket: Bucket, element: Element, args: { named: Named }) {
+    bucket.element = element;
+    consumeConfig(element);
     const state = new MotionState(
       element as HTMLElement | SVGElement,
       readProps(args.named) as never,
@@ -48,6 +64,7 @@ class MotionModifierManager {
   }
 
   updateModifier(bucket: Bucket, args: { named: Named }) {
+    if (bucket.element) consumeConfig(bucket.element);
     bucket.state?.setProps(readProps(args.named) as never);
   }
 

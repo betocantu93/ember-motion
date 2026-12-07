@@ -16,6 +16,17 @@ export { default as LayoutGroup } from './components/layout-group.gts';
 export type { MotionProps, MotionStyle } from './-private/types.ts';
 export type { MotionConfigValue } from './-private/config.ts';
 export { default as MotionText } from './components/motion-text.gts';
+export {
+  PresenceHandle,
+  usePresence,
+  useIsPresent,
+  usePresenceData,
+} from './-private/use-presence.ts';
+export type {
+  SafeToRemove,
+  UsePresenceOptions,
+  PresenceModifier,
+} from './-private/use-presence.ts';
 
 // Equivalents of Motion for React's hooks.
 export {

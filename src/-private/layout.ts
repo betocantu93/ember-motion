@@ -104,6 +104,12 @@ class LayoutTracker {
   }
 
   update(state: MotionState) {
+    const { props } = state;
+    if (!props.layout && props.layoutId === undefined && !props.drag) {
+      // No longer measured, as framer-motion's MeasureLayout unmounts.
+      this.release(state);
+      return;
+    }
     if (!this.nodes.has(state)) {
       this.attach(state);
       return;
@@ -111,6 +117,21 @@ class LayoutTracker {
     const projection = this.nodes.get(state)!;
     projection.setOptions(layoutOptions(state.props) as never);
   }
+
+  /**
+   * Stop driving an element's node (it keeps it, but leaves its group).
+   */
+  private release(state: MotionState) {
+    const projection = this.nodes.get(state);
+    if (!projection) return;
+    state.layoutGroup?.group?.remove(projection);
+    this.states.delete(state);
+    this.nodes.delete(state);
+    // It may have been snapshotted this render: finish that update.
+    projection.root && this.releasedRoots.add(projection.root);
+  }
+
+  private releasedRoots = new Set<IProjectionNode>();
 
   detach(state: MotionState) {
     const projection = this.nodes.get(state);
@@ -195,7 +216,8 @@ class LayoutTracker {
 
     for (const takeOver of this.takeOvers.splice(0)) takeOver();
 
-    const roots = new Set<IProjectionNode>();
+    const roots = new Set<IProjectionNode>(this.releasedRoots);
+    this.releasedRoots.clear();
     for (const state of this.states) {
       const root = this.nodes.get(state)?.root;
       root && roots.add(root);
