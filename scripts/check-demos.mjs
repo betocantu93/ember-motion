@@ -112,7 +112,7 @@ const failures = [];
 const interact = args.interact
   ? (await import(resolve(process.cwd(), args.interact))).default
   : undefined;
-let names = [];
+let names;
 
 try {
   const probe = await browser.newPage();

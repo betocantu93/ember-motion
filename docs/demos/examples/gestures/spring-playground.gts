@@ -65,7 +65,6 @@ export default class SpringPlayground extends Component {
           <span>Stiffness <output>{{this.stiffness}}</output></span>
           <input
             type="range"
-            aria-label="Stiffness"
             min="40"
             max="900"
             step="10"
@@ -77,7 +76,6 @@ export default class SpringPlayground extends Component {
           <span>Damping <output>{{this.damping}}</output></span>
           <input
             type="range"
-            aria-label="Damping"
             min="2"
             max="60"
             step="1"

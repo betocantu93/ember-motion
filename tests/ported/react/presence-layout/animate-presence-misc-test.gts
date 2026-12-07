@@ -159,7 +159,7 @@ module(
         starts.push(definition);
       const action = () =>
         [...document.querySelectorAll('button')].find((b) =>
-          b.textContent!.includes('Action for A'),
+          b.textContent.includes('Action for A'),
         ) ?? null;
 
       await render(

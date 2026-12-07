@@ -43,7 +43,7 @@ module('ported | vue | projectionFeature', function (hooks) {
       isRoot: true,
       wasRoot: true,
       offset: { x: 0, y: 0 },
-    } as never;
+    };
     // The test container is fixed, so make the page itself scrollable.
     const spacer = document.createElement('div');
     spacer.style.height = '5000px';

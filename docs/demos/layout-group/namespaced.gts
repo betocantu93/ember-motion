@@ -7,9 +7,13 @@ import { motion, LayoutGroup } from 'ember-motion';
 const eq = (a: unknown, b: unknown) => a === b;
 
 class Tabs extends Component<{ Args: { tabs: string[] } }> {
-  @tracked selected = this.args.tabs[0];
+  @tracked picked?: string;
 
-  select = (tab: string) => (this.selected = tab);
+  get selected() {
+    return this.picked ?? this.args.tabs[0];
+  }
+
+  select = (tab: string) => (this.picked = tab);
 
   <template>
     <nav class="stage-row" style="--demo-gap: 4px">

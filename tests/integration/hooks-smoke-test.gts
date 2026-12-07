@@ -25,7 +25,8 @@ module('hooks smoke', function (hooks) {
       ref = createRef();
       inView = useInView(this, this.ref);
       constructor(o: unknown, a: object) {
-        super(o as never, a as never);
+        super(o as never, a);
+        // eslint-disable-next-line @typescript-eslint/no-this-alias -- exposes the instance to the test
         comp = this;
       }
       get scope() {

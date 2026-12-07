@@ -60,12 +60,12 @@ export default class GlassMenu extends Component {
   blur = useMotionValue(2);
   frost = useMotionTemplate`blur(${this.blur}px) saturate(1.8) brightness(1.05)`;
 
-  set = (isOpen: boolean) => {
+  setOpen = (isOpen: boolean) => {
     this.isOpen = isOpen;
     animate(this.blur, isOpen ? 20 : 2, { duration: 0.4 });
   };
-  open = () => this.set(true);
-  close = () => this.set(false);
+  open = () => this.setOpen(true);
+  close = () => this.setOpen(false);
   pick = (event: Event) => {
     this.picked = (event.currentTarget as HTMLElement).innerText.trim();
     this.close();
@@ -74,6 +74,7 @@ export default class GlassMenu extends Component {
 
   <template>
     <MotionConfig @reducedMotion="user">
+      {{! eslint-disable-next-line ember/template-no-invalid-interactive -- Escape pressed on any button inside closes the menu }}
       <div class="ex-glass-menu" {{on "keydown" this.escape}}>
         <div class="art" aria-hidden="true">
           <i class="sun" /><i class="hill one" /><i class="hill two" /><i

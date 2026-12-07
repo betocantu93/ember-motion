@@ -42,6 +42,7 @@ class WillChangeMotionValue extends MotionValue<string> implements WillChange {
   add(name: string) {
     if (transformProps.has(name) || acceleratedValues.has(name)) {
       this.isEnabled = true;
+      // eslint-disable-next-line ember/classic-decorator-no-classic-methods -- MotionValue#set, not EmberObject#set
       this.set('transform');
     }
   }
@@ -897,6 +898,7 @@ module('react | gestures | drag', function (hooks) {
 
     // Dragging down 10px should continue from --y (80px), not
     // concatenate onto the "var(--y)" string.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- needed by Glint: y is a MotionValue<string> that now holds a number
     assert.strictEqual(y.get() as unknown, 90);
     assert.strictEqual(
       byTestId('draggable').style.transform,
@@ -1001,11 +1003,12 @@ module(
                 @style={{hash x=x}}
               >
                 {{#if (eq name "input")}}
-                  <input data-testid="child" />
+                  <input data-testid="child" aria-label="Child" />
                 {{else if (eq name "textarea")}}
-                  <textarea data-testid="child"></textarea>
+                  <textarea data-testid="child" aria-label="Child"></textarea>
                 {{else if (eq name "select")}}
-                  <select data-testid="child"><option>Option 1</option></select>
+                  <select data-testid="child" aria-label="Child"><option>Option
+                      1</option></select>
                 {{else if (eq name "button")}}
                   <button type="button" data-testid="child">Click me</button>
                 {{else}}

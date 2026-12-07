@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/unbound-method -- loosely typed props and motion-dom internals in ported tests */
 /**
  * Ported from framer-motion
  * packages/framer-motion/src/motion/__tests__/variant-stagger-order.test.tsx (MIT).

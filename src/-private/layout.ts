@@ -88,7 +88,7 @@ class LayoutTracker {
 
     const { props } = state;
     if (projection.options.layoutId !== props.layoutId) {
-      switchLayoutId(projection, props.layoutId as string | undefined)?.();
+      switchLayoutId(projection, props.layoutId)?.();
     }
 
     projection.addEventListener('animationComplete', () =>
@@ -129,7 +129,7 @@ class LayoutTracker {
     this.states.delete(state);
     this.nodes.delete(state);
     // It may have been snapshotted this render: finish that update.
-    projection.root && this.releasedRoots.add(projection.root);
+    if (projection.root) this.releasedRoots.add(projection.root);
   }
 
   private releasedRoots = new Set<IProjectionNode>();
@@ -159,7 +159,7 @@ class LayoutTracker {
         continue;
 
       const live = state.liveArgs;
-      const layoutDependency = live
+      const layoutDependency: unknown = live
         ? live.layoutDependency
         : state.props.layoutDependency;
       const prevDependency = this.dependencies.get(state);
@@ -181,7 +181,7 @@ class LayoutTracker {
           projection,
           layoutId as string | undefined,
         );
-        takeOver && this.takeOvers.push(takeOver);
+        if (takeOver) this.takeOvers.push(takeOver);
         didSnapshot = true;
         continue;
       }
@@ -228,7 +228,7 @@ class LayoutTracker {
     this.releasedRoots.clear();
     for (const state of this.states) {
       const root = this.nodes.get(state)?.root;
-      root && roots.add(root);
+      if (root) roots.add(root);
     }
     for (const root of roots) root.didUpdate();
   }

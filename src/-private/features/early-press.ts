@@ -26,8 +26,8 @@ const events = {
 };
 
 const listen = (method: 'addEventListener' | 'removeEventListener') => {
-  for (const name in events) {
-    window[method](name, (events as any)[name], true);
+  for (const [name, handler] of Object.entries(events)) {
+    window[method](name, handler as EventListener, true);
   }
 };
 

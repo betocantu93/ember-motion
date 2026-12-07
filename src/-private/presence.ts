@@ -166,7 +166,9 @@ export class Presence {
     this.block = new ContextBlock('presence', this);
     this.getOptions = getOptions;
     // Children rendered with this presence's first render keep initial={false}.
+    // eslint-disable-next-line ember/no-runloop -- waits for the render after the first one
     schedule('afterRender', () =>
+      // eslint-disable-next-line ember/no-runloop -- see above
       schedule('afterRender', () => {
         this.isInitialRender = false;
       }),
@@ -353,7 +355,7 @@ export class Presence {
     if (!this.block.isConnected || child.root.isConnected) return false;
 
     const pending = this.observer?.takeRecords();
-    pending && this.record(pending);
+    if (pending) this.record(pending);
 
     const removal = this.removals.get(child.root);
     if (!removal || !child.hasExitWork) return false;
@@ -415,7 +417,7 @@ export class Presence {
         layoutTracker.willUpdate(state);
         if (!projection.relegate()) {
           frame.postRender(() => {
-            projection.getStack()?.members.length || child.checkComplete();
+            if (!projection.getStack()?.members.length) child.checkComplete();
           });
         }
       }
@@ -581,6 +583,6 @@ function isLayoutHandoffPending(projection: unknown) {
   const node = projection as ProjectionLike | undefined;
   const animation = node?.currentAnimation;
   if (!animation || animation.state === 'finished') return false;
-  const lead = node!.getStack?.()?.lead;
+  const lead = node.getStack?.()?.lead;
   return !lead || lead === node || lead.currentAnimation === animation;
 }

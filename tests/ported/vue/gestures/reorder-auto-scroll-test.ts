@@ -49,15 +49,14 @@ function mockRect(
   element: Element,
   rect: { top: number; bottom: number; left: number; right: number },
 ) {
-  element.getBoundingClientRect = () =>
-    ({
-      width: rect.right - rect.left,
-      height: rect.bottom - rect.top,
-      x: rect.left,
-      y: rect.top,
-      ...rect,
-      toJSON: () => ({}),
-    }) as DOMRect;
+  element.getBoundingClientRect = () => ({
+    width: rect.right - rect.left,
+    height: rect.bottom - rect.top,
+    x: rect.left,
+    y: rect.top,
+    ...rect,
+    toJSON: () => ({}),
+  });
 }
 
 function mockScrollProps(
@@ -229,7 +228,7 @@ module('vue | Reorder | autoScrollIfNeeded', function (hooks) {
     );
   });
 
-  module('document scroll', function (hooks) {
+  module('document scroll', function () {
     function createPageGroup() {
       const group = document.createElement('ul');
       document.body.appendChild(track(group));

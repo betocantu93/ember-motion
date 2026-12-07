@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/unbound-method -- loosely typed props and motion-dom internals in ported tests */
 /**
  * Ported from framer-motion
  * packages/framer-motion/src/motion/__tests__/component-svg.test.tsx (MIT).

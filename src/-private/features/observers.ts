@@ -42,9 +42,8 @@ export function getObserver({ root, ...options }: IntersectionObserverInit) {
           for (let i = 0; i < entries.length; i++) {
             const entry = entries[i]!;
             const handler = handlers.get(entry.target);
-            typeof handler === 'function'
-              ? handler(entry)
-              : handler?.forEach((h) => h(entry));
+            if (typeof handler === 'function') handler(entry);
+            else handler?.forEach((h) => h(entry));
           }
         },
         { root, ...options },
@@ -68,9 +67,11 @@ export function observe(
      * in view. Handlers already watching it ignore the unchanged entry.
      */
     observer.unobserve(element);
-    typeof current === 'function'
-      ? handlers.set(element, new Set([current, handler]))
-      : current.add(handler);
+    if (typeof current === 'function') {
+      handlers.set(element, new Set([current, handler]));
+    } else {
+      current.add(handler);
+    }
   } else {
     handlers.set(element, handler);
   }

@@ -180,7 +180,8 @@ export default class GlassTabBar extends Component {
       const element = this.droplet.current;
       if (!element) return;
       const { left } = element.getBoundingClientRect();
-      this.dropletX.get() ? this.dropletX.set(left) : this.dropletX.jump(left);
+      if (this.dropletX.get()) this.dropletX.set(left);
+      else this.dropletX.jump(left);
     });
     // Scrolling down gets the bar out of the way; scrolling up brings it back.
     useMotionValueEvent(this, this.scrollY, 'change', (latest: number) => {

@@ -10,6 +10,7 @@
  *   queue, which flushes ahead of Glimmer's re-render in `render`. After rendering, the projection tree
  *   is told the update is done, and animates whatever moved.
  */
+/* eslint-disable ember/no-runloop -- this module is the bridge between Motion and Ember's run loop queues */
 import { _backburner, schedule } from '@ember/runloop';
 
 type Task = () => void;

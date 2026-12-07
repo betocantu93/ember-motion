@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- loosely typed props and motion-dom internals in ported tests */
 /**
  * Ported from motion-v (MIT):
  * - packages/motion/src/components/__tests__/svg.test.ts

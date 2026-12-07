@@ -8,10 +8,10 @@
  */
 
 type Edge = string | number;
-type Intersection = `${Edge} ${Edge}`;
 type ProgressIntersection = [number, number];
 export type ScrollOffsetValue = Array<
-  Edge | Intersection | ProgressIntersection
+  // Strings include intersections such as "start end".
+  Edge | ProgressIntersection
 >;
 
 const namedEdges: Record<string, number> = { start: 0, center: 0.5, end: 1 };
@@ -41,7 +41,7 @@ function resolveEdge(edge: Edge, length: number, inset = 0) {
 }
 
 function resolveOffset(
-  offset: Edge | Intersection | ProgressIntersection,
+  offset: Edge | ProgressIntersection,
   containerLength: number,
   targetLength: number,
   targetInset: number,

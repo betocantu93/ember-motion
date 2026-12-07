@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access -- loosely typed props and motion-dom internals in ported tests */
 /**
  * Ported from framer-motion
  * packages/framer-motion/src/motion/__tests__/unmount-motion-value.test.tsx (MIT).

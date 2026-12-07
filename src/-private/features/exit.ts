@@ -2,7 +2,7 @@
  * Ported from framer-motion (https://github.com/motiondivision/motion), MIT License,
  * Copyright (c) 2018 Framer B.V. Adapted for ember-motion.
  */
-import { Feature, resolveVariant } from 'motion-dom';
+import { Feature, resolveVariant, type TargetAndTransition } from 'motion-dom';
 
 let id = 0;
 
@@ -52,12 +52,13 @@ export class ExitAnimationFeature extends Feature<unknown> {
 
         if (initial && !Array.isArray(initial)) {
           const { transition, transitionEnd, ...target } =
-            resolveVariant(this.node, initial as any) || {};
+            resolveVariant(
+              this.node,
+              initial as TargetAndTransition | string,
+            ) || {};
 
           for (const key in target) {
-            this.node
-              .getValue(key)
-              ?.jump(target[key as keyof typeof target] as any);
+            this.node.getValue(key)?.jump(target[key as keyof typeof target]);
           }
         }
 
@@ -67,9 +68,9 @@ export class ExitAnimationFeature extends Feature<unknown> {
          */
         this.node.blockInitialAnimation = false;
         animationState.reset();
-        animationState.animateChanges();
+        void animationState.animateChanges();
       } else {
-        animationState.setActive('exit', false);
+        void animationState.setActive('exit', false);
       }
 
       this.exit = undefined;
@@ -79,7 +80,7 @@ export class ExitAnimationFeature extends Feature<unknown> {
     const exit = (this.exit = animationState.setActive('exit', true));
 
     if (onExitComplete) {
-      exit.then(() => {
+      void exit.then(() => {
         /**
          * An exit can resolve after the element has re-entered, e.g.
          * when its final tick lands in the stop() of the enter.

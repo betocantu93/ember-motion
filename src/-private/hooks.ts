@@ -32,7 +32,6 @@ import {
   microtask,
   supportsScrollTimeline,
   supportsViewTimeline,
-  type AnimationDefinition,
   type AnimationPlaybackControls,
   type MotionScope,
   type ScopeOptions,
@@ -107,7 +106,7 @@ setModifierManager(
   () => ({
     capabilities: capabilities('3.22'),
     createModifier(ref: MotionRef<Element>) {
-      return { ref } as RefBucket;
+      return { ref };
     },
     installModifier(bucket: RefBucket, element: Element) {
       bucket.element = element;
@@ -162,6 +161,7 @@ function whenRefsReady(
   const scheduleRestart = () => {
     if (isScheduled) return;
     isScheduled = true;
+    // eslint-disable-next-line ember/no-runloop -- effects run after the owner renders, like React's useEffect
     schedule('afterRender', () => {
       isScheduled = false;
       restart();
@@ -193,7 +193,7 @@ function whenRefsReady(
  */
 export function useMotionValue<T>(initial: T, owner?: Owner): MotionValue<T> {
   const value = motionValue(initial);
-  owner && registerDestructor(owner, () => value.destroy());
+  if (owner) registerDestructor(owner, () => value.destroy());
   return value;
 }
 
@@ -247,10 +247,10 @@ export function useTransform(
   if (typeof inputRangeOrTransformer === 'function') {
     const transformer = inputRangeOrTransformer as (v: unknown) => unknown;
     if (Array.isArray(input)) {
-      const values = input as MotionValue[];
+      const values = input as MotionValue<unknown>[];
       return transformValue(() => transformer(values.map((v) => v.get())));
     }
-    const value = input as MotionValue;
+    const value = input as MotionValue<unknown>;
     return transformValue(() => transformer(value.get()));
   }
 
@@ -271,12 +271,12 @@ export function useTransform(
   }
 
   const outputRange = outputRangeOrMap as unknown[];
-  const result = mapValue(
+  const result = mapValue<unknown>(
     input as MotionValue<number>,
     inputRange,
-    outputRange as never,
-    options as never,
-  ) as MotionValue<unknown>;
+    outputRange,
+    options,
+  );
 
   /**
    * Propagate a hardware-accelerated input (e.g. scroll progress from
@@ -352,13 +352,16 @@ function useFollow<T extends number | string, O>(
   ) => () => void,
   owner?: Owner,
 ): MotionValue<T> {
-  const value = motionValue(isMotionValue(source) ? source.get() : source);
+  const value = motionValue<T>(
+    isMotionValue(source) ? (source.get() as T) : (source as T),
+  );
   const detach = attach(value, source, options);
-  owner &&
+  if (owner) {
     registerDestructor(owner, () => {
       detach();
       value.destroy();
     });
+  }
   return value;
 }
 
@@ -400,11 +403,12 @@ export function useVelocity(
   const unsubscribe = value.on('change', () => {
     frame.update(updateVelocity, false, true);
   });
-  owner &&
+  if (owner) {
     registerDestructor(owner, () => {
       unsubscribe();
       cancelFrame(updateVelocity);
     });
+  }
   return velocity;
 }
 
@@ -527,15 +531,12 @@ function makeAccelerateConfig(
           microtask.read(start);
           return;
         }
-        cleanup = scroll(
-          animation as never,
-          {
-            ...options,
-            axis,
-            container: container?.current || undefined,
-            target: target?.current || undefined,
-          } as never,
-        );
+        cleanup = scroll(animation, {
+          ...options,
+          axis,
+          container: container?.current || undefined,
+          target: target?.current || undefined,
+        } as never);
       };
       microtask.read(start);
       return () => {
@@ -574,13 +575,13 @@ export function useScroll(owner: Owner, options: UseScrollOptions = {}) {
       rest,
       container,
       target,
-    ) as never;
+    );
     values.scrollYProgress.accelerate = makeAccelerateConfig(
       'y',
       rest,
       container,
       target,
-    ) as never;
+    );
   }
 
   whenRefsReady(owner, [container, target], () =>
@@ -660,7 +661,7 @@ export function useInView(
     () => {
       if (once && state.isInView) return;
       return inView(
-        ref.current!,
+        ref.current,
         () => {
           setInView(true);
           return once ? undefined : () => setInView(false);
@@ -777,11 +778,7 @@ export function useScopeMotion(
   const state = new ScopeMotionState();
 
   state.restartScope = whenRefsReady(owner, ref ? [ref] : [], () => {
-    const current = scopeMotion(
-      ref?.current || (undefined as never),
-      setup,
-      options,
-    );
+    const current = scopeMotion(ref?.current || undefined, setup, options);
     state.current = current;
     return () => {
       current.cancel();
@@ -802,7 +799,7 @@ export function animationControls(): LegacyAnimationControls {
   const setVariants = (visualElement: VisualElement, labels: string[]) => {
     for (const key of [...labels].reverse()) {
       const variant = visualElement.getVariant(key);
-      variant && setTarget(visualElement, variant as never);
+      if (variant) setTarget(visualElement, variant as never);
       visualElement.variantChildren?.forEach((child) =>
         setVariants(child, labels),
       );
@@ -810,7 +807,7 @@ export function animationControls(): LegacyAnimationControls {
   };
 
   const controls: LegacyAnimationControls = {
-    subscribe(visualElement) {
+    subscribe(visualElement: VisualElement) {
       subscribers.add(visualElement);
       return () => void subscribers.delete(visualElement);
     },
@@ -818,13 +815,9 @@ export function animationControls(): LegacyAnimationControls {
       const animations: Promise<unknown>[] = [];
       subscribers.forEach((visualElement) => {
         animations.push(
-          animateVisualElement(
-            visualElement,
-            definition as AnimationDefinition,
-            {
-              transitionOverride,
-            },
-          ),
+          animateVisualElement(visualElement, definition, {
+            transitionOverride,
+          }),
         );
       });
       return Promise.all(animations);
@@ -922,10 +915,11 @@ export function useReducedMotion(owner?: Owner) {
     const query = window.matchMedia('(prefers-reduced-motion)');
     const listener = () => (state.current = query.matches);
     query.addEventListener('change', listener);
-    owner &&
+    if (owner) {
       registerDestructor(owner, () =>
         query.removeEventListener('change', listener),
       );
+    }
   }
   return state;
 }

@@ -452,7 +452,7 @@ module('ported | react | AnimatePresence', function (hooks) {
     );
     const getTextContents = () =>
       [...container().querySelectorAll('[data-testid]')].map((el) =>
-        parseInt(el.textContent!),
+        parseInt(el.textContent),
       );
 
     await wait(100);
@@ -1244,8 +1244,8 @@ module(
       );
       await wait(50);
       const content = byTestId('content')!;
-      assert.true(content.textContent!.includes('document-'));
-      assert.false(content.textContent!.includes('loading-'));
+      assert.true(content.textContent.includes('document-'));
+      assert.false(content.textContent.includes('loading-'));
       assert.notStrictEqual(getComputedStyle(content).display, 'none');
     });
 

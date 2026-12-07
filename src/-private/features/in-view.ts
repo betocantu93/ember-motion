@@ -2,8 +2,7 @@
  * Ported from framer-motion (https://github.com/motiondivision/motion), MIT License,
  * Copyright (c) 2018 Framer B.V. Adapted for ember-motion.
  */
-import { Feature } from 'motion-dom';
-type MotionProps = any;
+import { Feature, type MotionNodeOptions } from 'motion-dom';
 import { observeIntersection } from './observers.ts';
 
 const thresholdNames = {
@@ -55,10 +54,10 @@ export class InViewFeature extends Feature<Element> {
          * Once it has entered, a once element has nothing more to
          * hear, so stop observing it.
          */
-        once && this.stopObserver?.();
+        if (once) this.stopObserver?.();
       }
 
-      this.node.animationState?.setActive('whileInView', isIntersecting);
+      void this.node.animationState?.setActive('whileInView', isIntersecting);
 
       /**
        * Use the latest committed props rather than the ones in scope
@@ -84,7 +83,7 @@ export class InViewFeature extends Feature<Element> {
     if (typeof IntersectionObserver === 'undefined') return;
 
     const { props, prevProps } = this.node;
-    const hasOptionsChanged = ['amount', 'margin', 'root'].some(
+    const hasOptionsChanged = (['amount', 'margin', 'root'] as const).some(
       hasViewportOptionChanged(props, prevProps),
     );
 
@@ -101,8 +100,8 @@ export class InViewFeature extends Feature<Element> {
 }
 
 function hasViewportOptionChanged(
-  { viewport = {} }: MotionProps,
-  { viewport: prevViewport = {} }: MotionProps = {},
+  { viewport = {} }: MotionNodeOptions,
+  { viewport: prevViewport = {} }: MotionNodeOptions = {},
 ) {
   return (name: keyof typeof viewport) => viewport[name] !== prevViewport[name];
 }

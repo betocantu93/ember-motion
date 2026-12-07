@@ -14,6 +14,7 @@ import {
   visualElementStore,
   type MotionValue,
   type PanInfo,
+  type VisualElement,
 } from 'motion-dom';
 import { invariant, type Box } from 'motion-utils';
 import { findBlock } from '../-private/context.ts';
@@ -29,6 +30,7 @@ import type { MotionProps } from '../-private/types.ts';
 
 type DragHandler = (event: PointerEvent, info: PanInfo) => void;
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- like Motion for React, an item's value type defaults to any
 export interface ReorderItemSignature<V = any> {
   Element: Element;
   Args: Omit<MotionProps, 'value' | 'layout'> & {
@@ -71,7 +73,7 @@ const ownArgs = new Set([
 /* -------------------------------------------------------------------- */
 
 interface Bucket {
-  item: ReorderItem;
+  item: ReorderItem<unknown>;
   element: HTMLElement;
   group: ReorderGroupContext;
   state: MotionState;
@@ -123,8 +125,8 @@ class ReorderItemModifierManager {
     item.ref.current = element;
 
     sync(bucket);
-    bucket.state = new MotionState(element, item.motionProps(group!) as never);
-    bucket.state.liveArgs = item.args as Record<string, unknown>;
+    bucket.state = new MotionState(element, item.motionProps(group!));
+    bucket.state.liveArgs = item.args;
 
     element.addEventListener('keydown', item.onKeyDown);
     element.addEventListener('focusin', item.onFocusIn);
@@ -135,7 +137,7 @@ class ReorderItemModifierManager {
   updateModifier(bucket: Bucket) {
     const { item, group } = bucket;
     sync(bucket);
-    bucket.state.setProps(item.motionProps(group) as never);
+    bucket.state.setProps(item.motionProps(group));
   }
 
   destroyModifier(bucket: Bucket) {
@@ -164,6 +166,7 @@ const reorderItem = setModifierManager(
  * An item of a `<Reorder.Group>`, that can be dragged, or grabbed with
  * Space and moved with the arrow keys, to reorder the group's values.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- see ReorderItemSignature
 export default class ReorderItem<V = any> extends Component<
   ReorderItemSignature<V>
 > {
@@ -243,9 +246,9 @@ export default class ReorderItem<V = any> extends Component<
    */
   grab: Grab<V> = (element, from) => {
     this.grabbedFrom = from;
-    visualElementStore
-      .get(element)
-      ?.animationState?.setActive('whileDrag', !!from);
+    const visualElement = visualElementStore.get(element) as
+      VisualElement | undefined;
+    void visualElement?.animationState?.setActive('whileDrag', !!from);
   };
 
   onDragStart = (event: PointerEvent, info: PanInfo) => {

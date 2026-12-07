@@ -338,13 +338,12 @@ module(
 
       const snapshots: Record<string, { measuredBox: Box }> = {};
       for (const id of ['one', 'card']) {
-        getNode(el(id)).addEventListener('didUpdate', (({
-          snapshot,
-        }: {
-          snapshot: { measuredBox: Box };
-        }) => {
-          snapshots[id] = snapshot;
-        }) as never);
+        getNode(el(id)).addEventListener(
+          'didUpdate',
+          ({ snapshot }: { snapshot: { measuredBox: Box } }) => {
+            snapshots[id] = snapshot;
+          },
+        );
       }
 
       s.open = 'two';

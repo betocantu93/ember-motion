@@ -61,12 +61,15 @@ function componentFor(tag: string) {
  * ```
  */
 export const motion = asMotionModifier(
-  new Proxy({} as Record<string, unknown>, {
-    get(target, key) {
-      if (typeof key !== 'string' || !isTagName(key)) {
-        return Reflect.get(target, key);
-      }
-      return componentFor(key);
+  new Proxy(
+    {},
+    {
+      get(target, key) {
+        if (typeof key !== 'string' || !isTagName(key)) {
+          return Reflect.get(target, key) as unknown;
+        }
+        return componentFor(key);
+      },
     },
-  }),
+  ),
 ) as unknown as MotionNamespace;

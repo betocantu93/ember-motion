@@ -9,7 +9,7 @@ export class FocusGesture extends Feature<Element> {
   private isActive?: boolean;
 
   onFocus() {
-    let isFocusVisible = false;
+    let isFocusVisible: boolean;
 
     /**
      * If this element doesn't match focus-visible then don't
@@ -19,19 +19,19 @@ export class FocusGesture extends Feature<Element> {
      */
     try {
       isFocusVisible = this.node.current!.matches(':focus-visible');
-    } catch (e) {
+    } catch {
       isFocusVisible = true;
     }
 
     if (!isFocusVisible || !this.node.animationState) return;
 
-    this.node.animationState.setActive('whileFocus', true);
+    void this.node.animationState.setActive('whileFocus', true);
     this.isActive = true;
   }
 
   onBlur() {
     if (!this.isActive || !this.node.animationState) return;
-    this.node.animationState.setActive('whileFocus', false);
+    void this.node.animationState.setActive('whileFocus', false);
     this.isActive = false;
   }
 

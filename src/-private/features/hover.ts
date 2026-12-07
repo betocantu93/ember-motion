@@ -7,6 +7,7 @@ import {
   Feature,
   frame,
   hover,
+  type EventInfo,
   type VisualElement,
 } from 'motion-dom';
 
@@ -26,11 +27,12 @@ export function handleGestureEvent(
   const whileKey = ('while' + gesture) as 'whileHover' | 'whileTap';
 
   if (!isRepeat && node.animationState && props[whileKey]) {
-    node.animationState.setActive(whileKey, lifecycle === 'Start');
+    void node.animationState.setActive(whileKey, lifecycle === 'Start');
   }
 
-  const callback = props[('on' + gesture + lifecycle) as 'onHoverStart'] as
-    ((event: PointerEvent, info: any) => void) | undefined;
+  const callback = (props as Record<string, unknown>)[
+    'on' + gesture + lifecycle
+  ] as ((event: PointerEvent, info: EventInfo) => void) | undefined;
   if (callback) {
     frame.postRender(() => callback(event, extractEventInfo(event)));
   }

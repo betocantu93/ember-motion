@@ -31,8 +31,8 @@ export class ContextBlock<K extends ContextKind, V> {
     if (typeof document !== 'undefined') {
       this.start = document.createComment(`motion:${kind}`);
       this.end = document.createComment(`/motion:${kind}`);
-      startMarkers.set(this.start, this as ContextBlock<ContextKind, unknown>);
-      endMarkers.set(this.end, this as ContextBlock<ContextKind, unknown>);
+      startMarkers.set(this.start, this);
+      endMarkers.set(this.end, this);
     }
   }
 

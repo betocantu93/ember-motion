@@ -9,8 +9,15 @@ import {
   PanSession,
   type PanInfo,
 } from 'motion-dom';
+import type { TransformPoint } from 'motion-utils';
 
 type PanEventHandler = (event: PointerEvent, info: PanInfo) => void;
+type PanHandlerProps = {
+  onPanSessionStart?: PanEventHandler;
+  onPanStart?: PanEventHandler;
+  onPan?: PanEventHandler;
+  onPanEnd?: PanEventHandler;
+};
 const asyncHandler =
   (handler?: PanEventHandler) => (event: PointerEvent, info: PanInfo) => {
     if (handler) {
@@ -21,14 +28,15 @@ const asyncHandler =
 export class PanGesture extends Feature<Element> {
   private session?: PanSession;
 
-  private removePointerDownListener!: Function;
+  private removePointerDownListener!: VoidFunction;
 
   onPointerDown(pointerDownEvent: PointerEvent) {
     this.session = new PanSession(
       pointerDownEvent,
       this.createPanHandlers() as never,
       {
-        transformPagePoint: this.node.getTransformPagePoint(),
+        transformPagePoint: this.node.getTransformPagePoint() as
+          TransformPoint | undefined,
         // Fixes https://github.com/motiondivision/motion/issues/2270
         contextWindow: this.node.current?.ownerDocument.defaultView,
       },
@@ -36,8 +44,9 @@ export class PanGesture extends Feature<Element> {
   }
 
   createPanHandlers() {
+    // Handlers are props callbacks, called without a `this`.
     const { onPanSessionStart, onPanStart, onPan, onPanEnd } =
-      this.node.getProps();
+      this.node.getProps() as PanHandlerProps;
 
     return {
       onSessionStart: asyncHandler(onPanSessionStart),

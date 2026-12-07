@@ -60,6 +60,7 @@ export default class LayoutGroup extends Component<LayoutGroupSignature> {
   get group(): NodeGroup {
     const inheritGroup = this.inherit === true || this.inherit === 'group';
     const parentGroup = inheritGroup ? this.parent?.group : undefined;
+    // eslint-disable-next-line ember/no-side-effects -- creates its own group the first time one is needed
     return parentGroup ?? (this.ownGroup ||= nodeGroup());
   }
 

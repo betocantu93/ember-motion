@@ -42,7 +42,7 @@ type Props = MotionProps & Record<string, unknown>;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== 'object') return false;
-  const proto = Object.getPrototypeOf(value);
+  const proto: unknown = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 }
 
@@ -80,12 +80,7 @@ function hasNewMotionValues(prev: Props | undefined, next: Props) {
     }
     return false;
   };
-  return (
-    changed(
-      prev?.style as Record<string, unknown>,
-      next.style as Record<string, unknown>,
-    ) || changed(prev, next)
-  );
+  return changed(prev?.style, next.style) || changed(prev, next);
 }
 
 function depthOf(node: Node) {
@@ -237,7 +232,7 @@ export class MotionState {
       props.onTapCancel = props.onPressCancel;
 
     if (props.layoutId !== undefined && this.layoutGroup?.id) {
-      props.layoutId = `${this.layoutGroup.id}-${props.layoutId as string}`;
+      props.layoutId = `${this.layoutGroup.id}-${props.layoutId}`;
     }
     if (this.isLayoutTakeover) props.initial = false;
 
@@ -267,8 +262,7 @@ export class MotionState {
     if (
       props.layoutId !== undefined &&
       props.initial &&
-      rootProjectionNode.current?.sharedNodes.get(props.layoutId as string)
-        ?.lead
+      rootProjectionNode.current?.sharedNodes.get(props.layoutId)?.lead
     ) {
       this.isLayoutTakeover = true;
       props = this.buildProps(this.rawProps);
@@ -305,10 +299,7 @@ export class MotionState {
     const scrape = isSVG
       ? scrapeSVGMotionValuesFromProps
       : scrapeHTMLMotionValuesFromProps;
-    const motionValues = scrape(props as never, {} as never) as Record<
-      string,
-      unknown
-    >;
+    const motionValues = scrape(props as never, {}) as Record<string, unknown>;
     const heldBack: ResolvedValues = {};
     for (const key in motionValues) {
       const value = motionValues[key];
@@ -319,13 +310,10 @@ export class MotionState {
     }
 
     const visualElement = (isSVG
-      ? new SVGVisualElement(options as never)
-      : new HTMLVisualElement(
-          options as never,
-          {
-            allowProjection: true,
-          } as never,
-        )) as unknown as VisualElement<HTMLElement | SVGElement>;
+      ? new SVGVisualElement(options)
+      : new HTMLVisualElement(options, {
+          allowProjection: true,
+        })) as unknown as VisualElement<HTMLElement | SVGElement>;
 
     Object.assign(visualElement.latestValues, heldBack);
     // The constructor also snapshots latestValues as the base values that
@@ -379,7 +367,7 @@ export class MotionState {
   animateOnMount() {
     const { visualElement } = this;
     if (!visualElement || this.isDestroyed) return;
-    visualElement.animationState?.animateChanges();
+    void visualElement.animationState?.animateChanges();
   }
 
   finishMount() {
@@ -405,11 +393,8 @@ export class MotionState {
       !rawProps.drag &&
       isShallowEqual(previous, rawProps, isShallowEqual) &&
       isShallowEqual(
-        this.config as Record<string, unknown>,
-        mergeConfigs(this.configBlocks.map((block) => block.value)) as Record<
-          string,
-          unknown
-        >,
+        this.config,
+        mergeConfigs(this.configBlocks.map((block) => block.value)),
         isShallowEqual,
       )
     ) {
@@ -474,7 +459,7 @@ export class MotionState {
   animateUpdate() {
     const { visualElement } = this;
     if (!visualElement || !this.isMounted || this.isDestroyed) return;
-    visualElement.animationState?.animateChanges();
+    void visualElement.animationState?.animateChanges();
   }
 
   /**
@@ -532,13 +517,10 @@ export class MotionState {
       this.element instanceof SVGElement
         ? scrapeSVGMotionValuesFromProps
         : scrapeHTMLMotionValuesFromProps;
-    const motionValues = scrape(props as never, {} as never) as Record<
-      string,
-      unknown
-    >;
+    const motionValues = scrape(props as never, {}) as Record<string, unknown>;
 
     for (const key in motionValues) {
-      values[key] = resolveMotionValue(motionValues[key] as never) as never;
+      values[key] = resolveMotionValue(motionValues[key] as never);
     }
 
     let { initial, animate } = props as { initial: unknown; animate: unknown };
@@ -640,7 +622,7 @@ export class MotionState {
       nextKeys.add(key);
       next.set(key, value);
       if (!previous.has(key) || previous.get(key) !== value) {
-        setStyle(element, key, value);
+        setStyle(element, key, value as StyleValue);
       }
     }
 
@@ -742,15 +724,19 @@ function treeKeyOf({ initial, animate }: TreeVariants) {
   return JSON.stringify([initial, animate]);
 }
 
+/** A CSS value from `@style`, or an empty one that removes the property. */
+type StyleValue = string | number | boolean | null | undefined;
+
 function setStyle(
   element: HTMLElement | SVGElement,
   key: string,
-  value: unknown,
+  value: StyleValue,
 ) {
   const style = element.style;
   const isEmpty = value === null || value === undefined || value === false;
   if (key.startsWith('--')) {
-    isEmpty ? style.removeProperty(key) : style.setProperty(key, String(value));
+    if (isEmpty) style.removeProperty(key);
+    else style.setProperty(key, String(value));
   } else {
     (style as unknown as Record<string, string>)[key] = isEmpty
       ? ''

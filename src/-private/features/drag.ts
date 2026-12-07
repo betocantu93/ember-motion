@@ -7,14 +7,16 @@ import {
   VisualElementDragControls,
   type VisualElement,
 } from 'motion-dom';
-import { noop } from 'motion-utils';
+import type { DragControls } from '../hooks.ts';
 import { earlyPress } from './early-press.ts';
+
+const noop: VoidFunction = () => {};
 
 export class DragGesture extends Feature<HTMLElement> {
   controls: VisualElementDragControls;
 
-  removeGroupControls: Function = noop;
-  removeListeners: Function = noop;
+  removeGroupControls: VoidFunction = noop;
+  removeListeners: VoidFunction = noop;
 
   constructor(node: VisualElement<HTMLElement>) {
     super(node);
@@ -24,7 +26,8 @@ export class DragGesture extends Feature<HTMLElement> {
   mount() {
     // If we've been provided a DragControls for manual control over the drag gesture,
     // subscribe this component to it on mount.
-    const { dragControls } = this.node.getProps();
+    const dragControls = this.node.getProps().dragControls as
+      DragControls | undefined;
 
     if (dragControls) {
       this.removeGroupControls = dragControls.subscribe(this.controls);
@@ -43,9 +46,12 @@ export class DragGesture extends Feature<HTMLElement> {
   }
 
   update() {
-    const { dragControls, drag } = this.node.getProps();
-    const { dragControls: prevDragControls, drag: prevDrag } =
-      this.node.prevProps || {};
+    const props = this.node.getProps();
+    const { drag } = props;
+    const dragControls = props.dragControls as DragControls | undefined;
+    const prevDragControls = this.node.prevProps?.dragControls as
+      DragControls | undefined;
+    const prevDrag = this.node.prevProps?.drag;
 
     if (dragControls !== prevDragControls) {
       this.removeGroupControls();

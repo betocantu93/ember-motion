@@ -21,6 +21,7 @@ import type { MotionProps } from '../-private/types.ts';
  * Generic over the values' array type, rather than their element type, so
  * a union of array types (`number[] | string[]`) is accepted as it is.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- an untyped group accepts any values and onReorder handler
 export interface ReorderGroupSignature<L extends unknown[] = any[]> {
   Element: Element;
   Args: Omit<MotionProps, 'values'> & {
@@ -55,6 +56,7 @@ export interface ReorderGroupSignature<L extends unknown[] = any[]> {
  * ```
  */
 export default class ReorderGroup<
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- see ReorderGroupSignature
   L extends unknown[] = any[],
 > extends Component<ReorderGroupSignature<L>> {
   context = new ReorderGroupContext<L[number]>(
@@ -133,6 +135,7 @@ export default class ReorderGroup<
       <Tag
         ...attributes
         {{motionModifier __props=this.motionProps}}
+        {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- a new press clears the reorder flag before its click }}
         {{on "pointerdown" this.onPointerDownCapture capture=true}}
         {{on "click" this.onClickCapture capture=true}}
         {{this.didRender @values}}

@@ -132,7 +132,7 @@ export async function renderGroup(options: GroupOptions = {}) {
             @onDragEnd={{p.onDragEnd}}
           >
             {{item}}
-            <input data-testid={{inputId item}} />
+            <input data-testid={{inputId item}} aria-label={{item}} />
           </Reorder.Item>
         {{/each}}
       </Reorder.Group>
