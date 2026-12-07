@@ -8,7 +8,9 @@ export default class Clock extends Component {
   <template>
     <div class="card" style="text-align: center">
       <h4>Mounted for</h4>
-      <p style="font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--vp-c-text-1)">
+      <p
+        style="font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--vp-c-text-1)"
+      >
         <MotionText @value={{this.seconds}} />s
       </p>
     </div>

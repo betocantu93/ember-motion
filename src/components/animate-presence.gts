@@ -51,5 +51,7 @@ export default class AnimatePresence extends Component<AnimatePresenceSignature>
     this.presence.destroy();
   }
 
-  <template>{{this.presence.block.start}}{{yield}}{{this.presence.block.end}}</template>
+  <template>
+    {{this.presence.block.start}}{{yield}}{{this.presence.block.end}}
+  </template>
 }

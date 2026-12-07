@@ -22,7 +22,11 @@ export default class Cycle extends Component {
         {{on "click" this.next}}
       />
       <div class="stage-row">
-        <button type="button" class="btn primary" {{on "click" this.next}}>Cycle</button>
+        <button
+          type="button"
+          class="btn primary"
+          {{on "click" this.next}}
+        >Cycle</button>
         <span class="pill">x: {{this.x.current}}</span>
       </div>
     </div>

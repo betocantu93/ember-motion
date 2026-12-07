@@ -26,7 +26,10 @@ export default class StaggerList extends Component {
 
   <template>
     <div class="stage-col">
-      <div class="stage-row" style="--demo-gap: 10px; height: 100px; align-items: flex-end">
+      <div
+        class="stage-row"
+        style="--demo-gap: 10px; height: 100px; align-items: flex-end"
+      >
         {{#each boxes as |n|}}
           <div class="box sm">{{n}}</div>
         {{/each}}

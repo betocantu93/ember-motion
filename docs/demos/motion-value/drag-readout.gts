@@ -1,7 +1,13 @@
 import Component from '@glimmer/component';
 import { hash } from '@ember/helper';
 import { on } from '@ember/modifier';
-import { motion, MotionText, animate, useMotionValue, useTransform } from 'ember-motion';
+import {
+  motion,
+  MotionText,
+  animate,
+  useMotionValue,
+  useTransform,
+} from 'ember-motion';
 
 export default class DragReadout extends Component {
   // A motion value: changing it updates the box without re-rendering.
@@ -21,8 +27,16 @@ export default class DragReadout extends Component {
       />
       <span class="pill">x = <MotionText @value={{this.rounded}} />px</span>
       <div class="stage-row">
-        <button type="button" class="btn" {{on "click" this.jumpRight}}>jump(120)</button>
-        <button type="button" class="btn primary" {{on "click" this.reset}}>Animate to 0</button>
+        <button
+          type="button"
+          class="btn"
+          {{on "click" this.jumpRight}}
+        >jump(120)</button>
+        <button
+          type="button"
+          class="btn primary"
+          {{on "click" this.reset}}
+        >Animate to 0</button>
       </div>
     </div>
   </template>

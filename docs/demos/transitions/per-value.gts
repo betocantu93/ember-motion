@@ -20,7 +20,11 @@ export default class PerValue extends Component {
           opacity=(hash duration=1.2 ease="linear")
         }}
       />
-      <button type="button" class="btn primary" {{on "click" this.toggle}}>Toggle</button>
+      <button
+        type="button"
+        class="btn primary"
+        {{on "click" this.toggle}}
+      >Toggle</button>
     </div>
   </template>
 }

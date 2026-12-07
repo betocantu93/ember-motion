@@ -18,7 +18,8 @@ export interface MotionTextSignature {
  * ```
  */
 export default class MotionText extends Component<MotionTextSignature> {
-  node = typeof document !== 'undefined' ? document.createTextNode('') : undefined;
+  node =
+    typeof document !== 'undefined' ? document.createTextNode('') : undefined;
   private subscribed?: MotionValue<unknown>;
   private unsubscribe?: () => void;
 

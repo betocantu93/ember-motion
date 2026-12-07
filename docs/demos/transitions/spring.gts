@@ -19,11 +19,25 @@ export default class Spring extends Component {
         @animate={{hash x=(if this.isRight 120 -120)}}
         @transition={{hash type="spring" visualDuration=0.5 bounce=this.bounce}}
       />
-      <label style="display: flex; gap: 12px; align-items: center; font-size: 13px">
-        bounce: {{this.bounce}}
-        <input type="range" min="0" max="1" step="0.05" value={{this.bounce}} {{on "input" this.setBounce}} />
+      <label
+        style="display: flex; gap: 12px; align-items: center; font-size: 13px"
+      >
+        bounce:
+        {{this.bounce}}
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value={{this.bounce}}
+          {{on "input" this.setBounce}}
+        />
       </label>
-      <button type="button" class="btn primary" {{on "click" this.toggle}}>Animate</button>
+      <button
+        type="button"
+        class="btn primary"
+        {{on "click" this.toggle}}
+      >Animate</button>
     </div>
   </template>
 }

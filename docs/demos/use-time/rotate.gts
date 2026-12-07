@@ -10,6 +10,9 @@ export default class Rotate extends Component {
   scale = useTransform(this.time, (t: number) => 1 + Math.sin(t / 400) * 0.08);
 
   <template>
-    <motion.div class="box" @style={{hash rotate=this.rotate scale=this.scale}} />
+    <motion.div
+      class="box"
+      @style={{hash rotate=this.rotate scale=this.scale}}
+    />
   </template>
 }

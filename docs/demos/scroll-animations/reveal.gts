@@ -8,7 +8,10 @@ export default class Reveal extends Component {
   scroller = createRef();
 
   <template>
-    <div {{this.scroller}} style="height: 300px; width: 340px; overflow-y: auto; padding: 24px 0">
+    <div
+      {{this.scroller}}
+      style="height: 300px; width: 340px; overflow-y: auto; padding: 24px 0"
+    >
       <div class="stage-col" style="--demo-gap: 32px">
         {{#each cards as |title|}}
           <motion.div

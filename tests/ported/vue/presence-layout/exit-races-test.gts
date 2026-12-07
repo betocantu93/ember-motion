@@ -28,22 +28,24 @@ module('ported | vue | animatePresence exit races', function (hooks) {
       @tracked items = [0];
     }
     const s = new S();
-    await render(<template>
-      <AnimatePresence @onExitComplete={{onExitComplete}}>
-        {{#if s.shown}}
-          {{#each s.items as |item|}}
-            <motion.div
-              class="item"
-              data-item={{item}}
-              @initial={{hash opacity=1}}
-              @animate={{hash opacity=1}}
-              @exit={{hash opacity=0}}
-              @transition={{hash duration=0.3}}
-            />
-          {{/each}}
-        {{/if}}
-      </AnimatePresence>
-    </template>);
+    await render(
+      <template>
+        <AnimatePresence @onExitComplete={{onExitComplete}}>
+          {{#if s.shown}}
+            {{#each s.items as |item|}}
+              <motion.div
+                class="item"
+                data-item={{item}}
+                @initial={{hash opacity=1}}
+                @animate={{hash opacity=1}}
+                @exit={{hash opacity=0}}
+                @transition={{hash duration=0.3}}
+              />
+            {{/each}}
+          {{/if}}
+        </AnimatePresence>
+      </template>,
+    );
     await wait(50);
     const el = document.querySelector('.item')!;
 
@@ -64,16 +66,30 @@ module('ported | vue | animatePresence exit races', function (hooks) {
     let calls = 0;
     const onExitComplete = () => calls++;
     const s = new Visible();
-    await render(<template>
-      <AnimatePresence @onExitComplete={{onExitComplete}}>
-        {{#if s.show}}
-          <motion.div class="a" @initial={{hash opacity=1}} @animate={{hash opacity=1}} @exit={{hash opacity=0}} @transition={{hash duration=0.05}} />
-        {{/if}}
-        {{#if s.show}}
-          <motion.div class="b" @initial={{hash opacity=1}} @animate={{hash opacity=1}} @exit={{hash opacity=0}} @transition={{hash duration=0.05}} />
-        {{/if}}
-      </AnimatePresence>
-    </template>);
+    await render(
+      <template>
+        <AnimatePresence @onExitComplete={{onExitComplete}}>
+          {{#if s.show}}
+            <motion.div
+              class="a"
+              @initial={{hash opacity=1}}
+              @animate={{hash opacity=1}}
+              @exit={{hash opacity=0}}
+              @transition={{hash duration=0.05}}
+            />
+          {{/if}}
+          {{#if s.show}}
+            <motion.div
+              class="b"
+              @initial={{hash opacity=1}}
+              @animate={{hash opacity=1}}
+              @exit={{hash opacity=0}}
+              @transition={{hash duration=0.05}}
+            />
+          {{/if}}
+        </AnimatePresence>
+      </template>,
+    );
     await wait(20);
     s.show = false;
     await settled();
@@ -87,16 +103,24 @@ module('ported | vue | animatePresence exit races', function (hooks) {
     let calls = 0;
     const onExitComplete = () => calls++;
     const s = new Visible();
-    await render(<template>
-      <AnimatePresence @onExitComplete={{onExitComplete}}>
-        {{#if s.show}}
-          <motion.div class="a" @initial={{hash opacity=1}} @animate={{hash opacity=1}} @exit={{hash opacity=0}} @transition={{hash duration=0.2}} />
-        {{/if}}
-        {{#if s.show}}
-          <div class="plain">plain</div>
-        {{/if}}
-      </AnimatePresence>
-    </template>);
+    await render(
+      <template>
+        <AnimatePresence @onExitComplete={{onExitComplete}}>
+          {{#if s.show}}
+            <motion.div
+              class="a"
+              @initial={{hash opacity=1}}
+              @animate={{hash opacity=1}}
+              @exit={{hash opacity=0}}
+              @transition={{hash duration=0.2}}
+            />
+          {{/if}}
+          {{#if s.show}}
+            <div class="plain">plain</div>
+          {{/if}}
+        </AnimatePresence>
+      </template>,
+    );
     await wait(20);
     s.show = false;
     await settled();

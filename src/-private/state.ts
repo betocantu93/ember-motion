@@ -54,7 +54,8 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  */
 export function snapshotValue(value: unknown, depth = 0): unknown {
   if (depth > 6) return value;
-  if (Array.isArray(value)) return value.map((v) => snapshotValue(v, depth + 1));
+  if (Array.isArray(value))
+    return value.map((v) => snapshotValue(v, depth + 1));
   if (isPlainObject(value)) {
     const copy: Record<string, unknown> = {};
     for (const key of Object.keys(value)) {
@@ -70,15 +71,20 @@ export function snapshotValue(value: unknown, depth = 0): unknown {
  * `prev` doesn't have under the same key.
  */
 function hasNewMotionValues(prev: Props | undefined, next: Props) {
-  const changed = (a: Record<string, unknown> = {}, b: Record<string, unknown> = {}) => {
+  const changed = (
+    a: Record<string, unknown> = {},
+    b: Record<string, unknown> = {},
+  ) => {
     for (const key in b) {
       if (isMotionValue(b[key]) && b[key] !== a[key]) return true;
     }
     return false;
   };
   return (
-    changed(prev?.style as Record<string, unknown>, next.style as Record<string, unknown>) ||
-    changed(prev, next)
+    changed(
+      prev?.style as Record<string, unknown>,
+      next.style as Record<string, unknown>,
+    ) || changed(prev, next)
   );
 }
 
@@ -164,7 +170,10 @@ export class MotionState {
   get treeVariants(): TreeVariants {
     const props = this.props;
     if (isControllingVariants(props as never)) {
-      const { initial, animate } = props as { initial: unknown; animate: unknown };
+      const { initial, animate } = props as {
+        initial: unknown;
+        animate: unknown;
+      };
       return {
         initial:
           initial === false || isVariantLabel(initial) ? initial : undefined,
@@ -185,7 +194,10 @@ export class MotionState {
     this.configBlocks = configBlocks;
     this.config = mergeConfigs(configBlocks.map((block) => block.value));
 
-    const layoutGroupBlock = findBlock<LayoutGroupValue>(element, 'layoutGroup');
+    const layoutGroupBlock = findBlock<LayoutGroupValue>(
+      element,
+      'layoutGroup',
+    );
     this.layoutGroup = layoutGroupBlock?.value;
 
     const presenceBlock = findBlock<Presence>(element, 'presence');
@@ -218,9 +230,11 @@ export class MotionState {
     if (props.whilePress !== undefined && props.whileTap === undefined) {
       (props as Record<string, unknown>).whileTap = props.whilePress;
     }
-    if (props.onPressStart && !props.onTapStart) props.onTapStart = props.onPressStart;
+    if (props.onPressStart && !props.onTapStart)
+      props.onTapStart = props.onPressStart;
     if (props.onPress && !props.onTap) props.onTap = props.onPress;
-    if (props.onPressCancel && !props.onTapCancel) props.onTapCancel = props.onPressCancel;
+    if (props.onPressCancel && !props.onTapCancel)
+      props.onTapCancel = props.onPressCancel;
 
     if (props.layoutId !== undefined && this.layoutGroup?.id) {
       props.layoutId = `${this.layoutGroup.id}-${props.layoutId as string}`;
@@ -253,7 +267,8 @@ export class MotionState {
     if (
       props.layoutId !== undefined &&
       props.initial &&
-      rootProjectionNode.current?.sharedNodes.get(props.layoutId as string)?.lead
+      rootProjectionNode.current?.sharedNodes.get(props.layoutId as string)
+        ?.lead
     ) {
       this.isLayoutTakeover = true;
       props = this.buildProps(this.rawProps);
@@ -287,8 +302,13 @@ export class MotionState {
      * source changed during render) mustn't be set again: setting a
      * following value retargets its animation. Hold those keys back.
      */
-    const scrape = isSVG ? scrapeSVGMotionValuesFromProps : scrapeHTMLMotionValuesFromProps;
-    const motionValues = scrape(props as never, {} as never) as Record<string, unknown>;
+    const scrape = isSVG
+      ? scrapeSVGMotionValuesFromProps
+      : scrapeHTMLMotionValuesFromProps;
+    const motionValues = scrape(props as never, {} as never) as Record<
+      string,
+      unknown
+    >;
     const heldBack: ResolvedValues = {};
     for (const key in motionValues) {
       const value = motionValues[key];
@@ -300,9 +320,12 @@ export class MotionState {
 
     const visualElement = (isSVG
       ? new SVGVisualElement(options as never)
-      : new HTMLVisualElement(options as never, {
-          allowProjection: true,
-        } as never)) as unknown as VisualElement<HTMLElement | SVGElement>;
+      : new HTMLVisualElement(
+          options as never,
+          {
+            allowProjection: true,
+          } as never,
+        )) as unknown as VisualElement<HTMLElement | SVGElement>;
 
     Object.assign(visualElement.latestValues, heldBack);
     // The constructor also snapshots latestValues as the base values that
@@ -313,14 +336,17 @@ export class MotionState {
     };
     Object.assign(ve.baseTarget, heldBack);
     if (props.initial) {
-      for (const key in heldBack) if (!(key in ve.initialValues)) ve.initialValues[key] = heldBack[key]!;
+      for (const key in heldBack)
+        if (!(key in ve.initialValues)) ve.initialValues[key] = heldBack[key]!;
     }
     this.visualElement = visualElement;
 
     if (needsProjection(props)) {
-      (HTMLProjectionNode as unknown as {
-        create(ve: VisualElement, props: Props, config?: unknown): void;
-      }).create(
+      (
+        HTMLProjectionNode as unknown as {
+          create(ve: VisualElement, props: Props, config?: unknown): void;
+        }
+      ).create(
         visualElement as VisualElement,
         props,
         this.layoutGroup?.switchLayoutGroup,
@@ -380,7 +406,10 @@ export class MotionState {
       isShallowEqual(previous, rawProps, isShallowEqual) &&
       isShallowEqual(
         this.config as Record<string, unknown>,
-        mergeConfigs(this.configBlocks.map((block) => block.value)) as Record<string, unknown>,
+        mergeConfigs(this.configBlocks.map((block) => block.value)) as Record<
+          string,
+          unknown
+        >,
         isShallowEqual,
       )
     ) {
@@ -409,13 +438,12 @@ export class MotionState {
     const previousTreeKey = this.treeKey;
     this.treeKey = treeKeyOf(this.treeVariants);
 
-    if (
-      !visualElement.projection &&
-      needsProjection(props)
-    ) {
-      (HTMLProjectionNode as unknown as {
-        create(ve: VisualElement, props: Props, config?: unknown): void;
-      }).create(
+    if (!visualElement.projection && needsProjection(props)) {
+      (
+        HTMLProjectionNode as unknown as {
+          create(ve: VisualElement, props: Props, config?: unknown): void;
+        }
+      ).create(
         visualElement as VisualElement,
         props,
         this.layoutGroup?.switchLayoutGroup,
@@ -504,7 +532,10 @@ export class MotionState {
       this.element instanceof SVGElement
         ? scrapeSVGMotionValuesFromProps
         : scrapeHTMLMotionValuesFromProps;
-    const motionValues = scrape(props as never, {} as never) as Record<string, unknown>;
+    const motionValues = scrape(props as never, {} as never) as Record<
+      string,
+      unknown
+    >;
 
     for (const key in motionValues) {
       values[key] = resolveMotionValue(motionValues[key] as never) as never;
@@ -549,10 +580,16 @@ export class MotionState {
       const isFinal = isInitialAnimationBlocked || variantToSet === animate;
       const list = Array.isArray(variantToSet) ? variantToSet : [variantToSet];
       for (const definition of list) {
-        const resolved = resolveVariantFromProps(props as never, definition as never);
+        const resolved = resolveVariantFromProps(
+          props as never,
+          definition as never,
+        );
         if (!resolved) continue;
-        const { transitionEnd, transition: _transition, ...target } =
-          resolved as Record<string, unknown>;
+        const {
+          transitionEnd,
+          transition: _transition,
+          ...target
+        } = resolved as Record<string, unknown>;
         for (const key in target) {
           let valueTarget = target[key];
           if (Array.isArray(valueTarget)) {
@@ -562,7 +599,9 @@ export class MotionState {
           if (valueTarget !== null) values[key] = valueTarget as never;
         }
         for (const key in transitionEnd as Record<string, unknown>) {
-          values[key] = (transitionEnd as Record<string, unknown>)[key] as never;
+          values[key] = (transitionEnd as Record<string, unknown>)[
+            key
+          ] as never;
         }
       }
     }
@@ -590,10 +629,14 @@ export class MotionState {
     const next = new Map<string, unknown>();
     for (const key in style) {
       const value = style[key];
-      if (isMotionValue(value) || isForcedMotionValue(key, this.props as never)) {
+      if (
+        isMotionValue(value) ||
+        isForcedMotionValue(key, this.props as never)
+      ) {
         continue;
       }
-      if (this.visualElement?.hasValue(key) || this.mountedValueKeys.has(key)) continue;
+      if (this.visualElement?.hasValue(key) || this.mountedValueKeys.has(key))
+        continue;
       nextKeys.add(key);
       next.set(key, value);
       if (!previous.has(key) || previous.get(key) !== value) {
@@ -683,7 +726,12 @@ function isShallowEqual(
   let numKeys = 0;
   for (const key in b as Record<string, unknown>) {
     numKeys++;
-    if (!isEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])) {
+    if (
+      !isEqual(
+        (a as Record<string, unknown>)[key],
+        (b as Record<string, unknown>)[key],
+      )
+    ) {
       return false;
     }
   }
@@ -694,7 +742,11 @@ function treeKeyOf({ initial, animate }: TreeVariants) {
   return JSON.stringify([initial, animate]);
 }
 
-function setStyle(element: HTMLElement | SVGElement, key: string, value: unknown) {
+function setStyle(
+  element: HTMLElement | SVGElement,
+  key: string,
+  value: unknown,
+) {
   const style = element.style;
   const isEmpty = value === null || value === undefined || value === false;
   if (key.startsWith('--')) {
@@ -808,10 +860,9 @@ setFlushHandler(flush);
 function needsProjection(props: Props) {
   return Boolean(
     props.layout ||
-      props.layoutId !== undefined ||
-      props.drag ||
-      props.layoutScroll ||
-      props.layoutRoot,
+    props.layoutId !== undefined ||
+    props.drag ||
+    props.layoutScroll ||
+    props.layoutRoot,
   );
 }
-

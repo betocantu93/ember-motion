@@ -18,12 +18,20 @@ export function readProps(named: Named): MotionProps {
     if (key === '__props' || componentOnly.has(key)) continue;
     const value = source[key];
     // Motion values, elements, refs and controls pass through untouched.
-    props[key] = key === 'style' || key === 'initial' || key === 'animate' ||
-      key === 'exit' || key === 'variants' || key === 'transition' ||
-      key.startsWith('while') || key === 'viewport' || key === 'dragTransition' ||
-      key === 'dragElastic' || key === 'tap'
-      ? snapshotValue(value)
-      : value;
+    props[key] =
+      key === 'style' ||
+      key === 'initial' ||
+      key === 'animate' ||
+      key === 'exit' ||
+      key === 'variants' ||
+      key === 'transition' ||
+      key.startsWith('while') ||
+      key === 'viewport' ||
+      key === 'dragTransition' ||
+      key === 'dragElastic' ||
+      key === 'tap'
+        ? snapshotValue(value)
+        : value;
   }
   return props as MotionProps;
 }

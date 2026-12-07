@@ -41,7 +41,9 @@ export default class LayoutGroup extends Component<LayoutGroupSignature> {
 
   private get parent(): LayoutGroupValue | undefined {
     const start = this.block.start;
-    return start ? findBlock<LayoutGroupValue>(start, 'layoutGroup')?.value : undefined;
+    return start
+      ? findBlock<LayoutGroupValue>(start, 'layoutGroup')?.value
+      : undefined;
   }
 
   private get inherit() {

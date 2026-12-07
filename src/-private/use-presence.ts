@@ -110,8 +110,11 @@ export class PresenceHandle implements PresenceListener, PresenceMember {
     this.isPresent = false;
     this.safeToRemove = this.subscribe ? remove : null;
 
-    const result = this.element ? this.options.onExit?.(this.element, remove) : undefined;
-    if (result && typeof result.then === 'function') result.then(remove, remove);
+    const result = this.element
+      ? this.options.onExit?.(this.element, remove)
+      : undefined;
+    if (result && typeof result.then === 'function')
+      result.then(remove, remove);
   }
 
   /** @internal The modifier was torn down. */
@@ -160,7 +163,9 @@ export type PresenceModifier = PresenceHandle & ((element: Element) => void);
  * Port of React's `usePresence`: lets a component outside of `motion`
  * delay its removal from `<AnimatePresence>` until it's ready.
  */
-export function usePresence(options: UsePresenceOptions = {}): PresenceModifier {
+export function usePresence(
+  options: UsePresenceOptions = {},
+): PresenceModifier {
   return new PresenceHandle(options) as PresenceModifier;
 }
 

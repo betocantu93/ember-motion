@@ -15,10 +15,7 @@ export default class AnimateProp extends Component {
 
   <template>
     <div class="stage-col">
-      <motion.div
-        class="box"
-        @animate={{hash x=this.x rotate=this.rotate}}
-      />
+      <motion.div class="box" @animate={{hash x=this.x rotate=this.rotate}} />
       <button type="button" class="btn primary" {{on "click" this.shuffle}}>
         Move
       </button>

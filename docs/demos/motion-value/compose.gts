@@ -15,7 +15,12 @@ export default class Compose extends Component {
         class="box"
         @drag="x"
         @dragSnapToOrigin={{true}}
-        @style={{hash x=this.x opacity=this.opacity rotate=this.rotate scale=this.scale}}
+        @style={{hash
+          x=this.x
+          opacity=this.opacity
+          rotate=this.rotate
+          scale=this.scale
+        }}
       />
       <small style="opacity: 0.7">Drag sideways and let go</small>
     </div>

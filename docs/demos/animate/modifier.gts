@@ -23,7 +23,11 @@ export default class Modifier extends Component {
   <template>
     <div class="stage-row">
       <div class="box" {{popIn}}></div>
-      <button type="button" class="btn primary" {{on "click" this.spin}}>Spin</button>
+      <button
+        type="button"
+        class="btn primary"
+        {{on "click" this.spin}}
+      >Spin</button>
       <div class="ball alt" {{popIn 0.2}}></div>
     </div>
   </template>

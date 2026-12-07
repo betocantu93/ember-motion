@@ -40,7 +40,9 @@ const features = {
 export function initFeatures() {
   const definitions: Record<string, unknown> = {};
   for (const key in featureProps) {
-    const names = featureProps[key as keyof typeof featureProps] as readonly string[];
+    const names = featureProps[
+      key as keyof typeof featureProps
+    ] as readonly string[];
     definitions[key] = {
       isEnabled: (props: Props) => names.some((name) => Boolean(props[name])),
       Feature: features[key as keyof typeof features],

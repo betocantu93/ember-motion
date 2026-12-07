@@ -17,8 +17,13 @@ export default class Parallax extends Component {
   rotate = useTransform(this.scroll.scrollYProgress, [0, 1], [-45, 45]);
 
   <template>
-    <div {{this.scroller}} style="height: 280px; width: 340px; overflow-y: auto">
-      <div style="height: 260px; display: grid; place-items: center; color: var(--vp-c-text-2)">
+    <div
+      {{this.scroller}}
+      style="height: 280px; width: 340px; overflow-y: auto"
+    >
+      <div
+        style="height: 260px; display: grid; place-items: center; color: var(--vp-c-text-2)"
+      >
         Scroll down ↓
       </div>
       <div {{this.target}} class="stage-row" style="height: 240px">

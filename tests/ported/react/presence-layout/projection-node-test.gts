@@ -34,7 +34,9 @@ module('ported | react | projection node creation', function (hooks) {
       @tracked layout = false;
     }
     const s = new S();
-    await render(<template><motion.div id="box" @layout={{s.layout}} /></template>);
+    await render(
+      <template><motion.div id="box" @layout={{s.layout}} /></template>,
+    );
     const visualElement = visualElementStore.get(el('box'))!;
     assert.ok(visualElement);
     assert.strictEqual(visualElement.projection, undefined);
@@ -47,11 +49,13 @@ module('ported | react | projection node creation', function (hooks) {
   });
 
   test('builds the projection tree', async function (assert) {
-    await render(<template>
-      <motion.div id="parent" @layout={{true}}>
-        <motion.div id="child" @layout="position" />
-      </motion.div>
-    </template>);
+    await render(
+      <template>
+        <motion.div id="parent" @layout={{true}}>
+          <motion.div id="child" @layout="position" />
+        </motion.div>
+      </template>,
+    );
     const parent = projectionOf(el('parent'))!;
     const child = projectionOf(el('child'))!;
     assert.strictEqual(parent.instance, el('parent'));
@@ -63,22 +67,24 @@ module('ported | react | projection node creation', function (hooks) {
 
   test('passes layout and drag props to the projection node', async function (assert) {
     const constraints = createRef<HTMLDivElement>();
-    await render(<template>
-      <motion.div {{constraints}}>
-        <motion.div
-          id="box"
-          @layoutId="box"
-          @layout="size"
-          @layoutScroll={{true}}
-          @layoutRoot={{true}}
-          @layoutAnchor={{hash x=0.5 y=0}}
-          @layoutCrossfade={{false}}
-          @dragConstraints={{constraints}}
-        />
-        <motion.div id="plain" @layout={{true}} />
-        <motion.div id="drag" @drag="x" />
-      </motion.div>
-    </template>);
+    await render(
+      <template>
+        <motion.div {{constraints}}>
+          <motion.div
+            id="box"
+            @layoutId="box"
+            @layout="size"
+            @layoutScroll={{true}}
+            @layoutRoot={{true}}
+            @layoutAnchor={{hash x=0.5 y=0}}
+            @layoutCrossfade={{false}}
+            @dragConstraints={{constraints}}
+          />
+          <motion.div id="plain" @layout={{true}} />
+          <motion.div id="drag" @drag="x" />
+        </motion.div>
+      </template>,
+    );
     const box = projectionOf(el('box'))!;
     const { options } = box;
     assert.strictEqual(options.layoutId, 'box');
@@ -89,7 +95,10 @@ module('ported | react | projection node creation', function (hooks) {
     assert.true(options.layoutScroll);
     assert.true(options.layoutRoot);
     assert.deepEqual(options.layoutAnchor, { x: 0.5, y: 0 });
-    assert.strictEqual(options.visualElement, visualElementStore.get(el('box')));
+    assert.strictEqual(
+      options.visualElement,
+      visualElementStore.get(el('box')),
+    );
 
     assert.notOk(projectionOf(el('plain'))!.options.alwaysMeasureLayout);
     assert.true(projectionOf(el('drag'))!.options.alwaysMeasureLayout);
@@ -98,11 +107,13 @@ module('ported | react | projection node creation', function (hooks) {
   test('skips parents that are not motion elements', async function (assert) {
     // React's MotionFragment and data-framer-portal-id parts have no Ember
     // equivalent (see PORTING-NOTES).
-    await render(<template>
-      <motion.div id="parent" @layout={{true}}>
-        <div><motion.div id="child" @layout={{true}} /></div>
-      </motion.div>
-    </template>);
+    await render(
+      <template>
+        <motion.div id="parent" @layout={{true}}>
+          <div><motion.div id="child" @layout={{true}} /></div>
+        </motion.div>
+      </template>,
+    );
     const parent = projectionOf(el('parent'))!;
     assert.strictEqual(projectionOf(el('child'))!.parent, parent);
   });
@@ -134,12 +145,30 @@ module('ported | react | layout animation clocks', function (hooks) {
     const completeB = () => completed.b++;
     const short = { layout: { duration: 0.2, ease: 'linear' } };
     const long = { layout: { duration: 1, ease: 'linear' } };
-    await render(<template>
-      <motion.div id="a" style={{a.style}} class="box" @layout={{true}} @layoutDependency={{a.moved}} @transition={{short}}
-        @onLayoutAnimationStart={{startA}} @onLayoutAnimationComplete={{completeA}} />
-      <motion.div id="b" style={{b.style}} class="box" @layout={{true}} @layoutDependency={{b.moved}} @transition={{long}}
-        @onLayoutAnimationStart={{startB}} @onLayoutAnimationComplete={{completeB}} />
-    </template>);
+    await render(
+      <template>
+        <motion.div
+          id="a"
+          style={{a.style}}
+          class="box"
+          @layout={{true}}
+          @layoutDependency={{a.moved}}
+          @transition={{short}}
+          @onLayoutAnimationStart={{startA}}
+          @onLayoutAnimationComplete={{completeA}}
+        />
+        <motion.div
+          id="b"
+          style={{b.style}}
+          class="box"
+          @layout={{true}}
+          @layoutDependency={{b.moved}}
+          @transition={{long}}
+          @onLayoutAnimationStart={{startB}}
+          @onLayoutAnimationComplete={{completeB}}
+        />
+      </template>,
+    );
     await wait(50);
 
     a.toggle();
@@ -148,8 +177,13 @@ module('ported | react | layout animation clocks', function (hooks) {
     await nextFrame();
     await nextFrame();
 
-    const animA = projectionOf(el('a'))!.currentAnimation as unknown as { parent?: unknown };
-    const animB = projectionOf(el('b'))!.currentAnimation as unknown as { parent?: unknown; state: string };
+    const animA = projectionOf(el('a'))!.currentAnimation as unknown as {
+      parent?: unknown;
+    };
+    const animB = projectionOf(el('b'))!.currentAnimation as unknown as {
+      parent?: unknown;
+      state: string;
+    };
     assert.notStrictEqual(animA, animB);
     assert.strictEqual(animA.parent, animB.parent, 'share a clock');
     assert.deepEqual(started, { a: 1, b: 1 });
@@ -173,19 +207,36 @@ module('ported | react | layout animation clocks', function (hooks) {
     const completeA = () => completed.a++;
     const completeB = () => completed.b++;
     const transition = { layout: { duration: 1, ease: 'linear' } };
-    await render(<template>
-      <motion.div id="a" style={{a.style}} @layout={{true}} @layoutDependency={{a.moved}} @transition={{transition}}
-        @onLayoutAnimationComplete={{completeA}} />
-      <motion.div id="b" style={{b.style}} @layout={{true}} @layoutDependency={{b.moved}} @transition={{transition}}
-        @onLayoutAnimationComplete={{completeB}} />
-    </template>);
+    await render(
+      <template>
+        <motion.div
+          id="a"
+          style={{a.style}}
+          @layout={{true}}
+          @layoutDependency={{a.moved}}
+          @transition={{transition}}
+          @onLayoutAnimationComplete={{completeA}}
+        />
+        <motion.div
+          id="b"
+          style={{b.style}}
+          @layout={{true}}
+          @layoutDependency={{b.moved}}
+          @transition={{transition}}
+          @onLayoutAnimationComplete={{completeB}}
+        />
+      </template>,
+    );
     await wait(50);
 
     a.toggle();
     b.toggle();
     await settled();
     await wait(500);
-    const animB = projectionOf(el('b'))!.currentAnimation as unknown as { parent?: unknown; state: string };
+    const animB = projectionOf(el('b'))!.currentAnimation as unknown as {
+      parent?: unknown;
+      state: string;
+    };
     const halfway = translateX('b');
     assert.true(halfway < -50 && halfway > -150, String(halfway));
 
@@ -194,7 +245,9 @@ module('ported | react | layout animation clocks', function (hooks) {
     await settled();
     await nextFrame();
     await nextFrame();
-    const animA = projectionOf(el('a'))!.currentAnimation as unknown as { parent?: unknown };
+    const animA = projectionOf(el('a'))!.currentAnimation as unknown as {
+      parent?: unknown;
+    };
     assert.notStrictEqual(animA.parent, animB.parent);
     assert.strictEqual(animB.state, 'running');
     assert.true(translateX('b') > halfway);

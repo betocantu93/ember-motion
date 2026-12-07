@@ -1,4 +1,8 @@
-import { resolveTransition, type ReducedMotionConfig, type Transition } from 'motion-dom';
+import {
+  resolveTransition,
+  type ReducedMotionConfig,
+  type Transition,
+} from 'motion-dom';
 
 /**
  * Values provided by `<MotionConfig>`.
@@ -11,7 +15,10 @@ export interface MotionConfigValue {
   /** Skip every animation, jumping straight to its target. */
   skipAnimations?: boolean;
   /** Transform pointer points, e.g. for a scaled container. */
-  transformPagePoint?: (point: { x: number; y: number }) => { x: number; y: number };
+  transformPagePoint?: (point: { x: number; y: number }) => {
+    x: number;
+    y: number;
+  };
   /** A CSP nonce for styles ember-motion injects. */
   nonce?: string;
 }

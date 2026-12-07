@@ -73,9 +73,11 @@ export function addBeforeRender(task: Task) {
   beforeRenderTasks.add(task);
   if (!isListening) {
     isListening = true;
-    (_backburner as unknown as {
-      on(event: string, cb: (instance: unknown) => void): void;
-    }).on('begin', onRunLoopBegin);
+    (
+      _backburner as unknown as {
+        on(event: string, cb: (instance: unknown) => void): void;
+      }
+    ).on('begin', onRunLoopBegin);
   }
   return () => beforeRenderTasks.delete(task);
 }

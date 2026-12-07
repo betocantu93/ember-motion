@@ -9,7 +9,12 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render } from '@ember/test-helpers';
 import { hash } from '@ember/helper';
-import { motion, useAnimation, useAnimationControls, useMotionValue } from 'ember-motion';
+import {
+  motion,
+  useAnimation,
+  useAnimationControls,
+  useMotionValue,
+} from 'ember-motion';
 import { byTestId, deferred } from '../motion/-utils.ts';
 
 module('ported(react) | animation | useAnimation', function (hooks) {
@@ -18,7 +23,11 @@ module('ported(react) | animation | useAnimation', function (hooks) {
   test('animates on mount', async function (assert) {
     const animation = useAnimation(this.owner);
     const x = useMotionValue(0);
-    await render(<template><motion.div @animate={{animation}} @style={{hash x=x}} /></template>);
+    await render(
+      <template>
+        <motion.div @animate={{animation}} @style={{hash x=x}} />
+      </template>,
+    );
     await animation.start({ x: 100 });
     assert.strictEqual(x.get(), 100);
   });
@@ -30,7 +39,11 @@ module('ported(react) | animation | useAnimation', function (hooks) {
     const onComplete = () => resolve(x.get());
     await render(
       <template>
-        <motion.div @animate={{animation}} @style={{hash x=x}} @onAnimationComplete={{onComplete}} />
+        <motion.div
+          @animate={{animation}}
+          @style={{hash x=x}}
+          @onAnimationComplete={{onComplete}}
+        />
       </template>,
     );
     void animation.start({ x: 100 });
@@ -43,7 +56,11 @@ module('ported(react) | animation | useAnimation', function (hooks) {
     const { promise, resolve } = deferred<unknown>();
     await render(
       <template>
-        <motion.div @animate={{animation}} @style={{hash x=x}} @onAnimationComplete={{resolve}} />
+        <motion.div
+          @animate={{animation}}
+          @style={{hash x=x}}
+          @onAnimationComplete={{resolve}}
+        />
       </template>,
     );
     void animation.start({ x: 100 });
@@ -55,8 +72,17 @@ module('ported(react) | animation | useAnimation', function (hooks) {
     const { promise, resolve } = deferred<unknown>();
     await render(
       <template>
-        <motion.div @initial="hidden" @animate="visible" @variants={{variants}} @transition={{hash type=false}}>
-          <motion.div @onAnimationComplete={{resolve}} @transition={{hash type=false}} @variants={{variants}} />
+        <motion.div
+          @initial="hidden"
+          @animate="visible"
+          @variants={{variants}}
+          @transition={{hash type=false}}
+        >
+          <motion.div
+            @onAnimationComplete={{resolve}}
+            @transition={{hash type=false}}
+            @variants={{variants}}
+          />
         </motion.div>
       </template>,
     );
@@ -68,7 +94,13 @@ module('ported(react) | animation | useAnimation', function (hooks) {
     const variants = { foo: { x: 100 } };
     const x = useMotionValue(0);
     await render(
-      <template><motion.div @variants={{variants}} @animate={{animation}} @style={{hash x=x}} /></template>,
+      <template>
+        <motion.div
+          @variants={{variants}}
+          @animate={{animation}}
+          @style={{hash x=x}}
+        />
+      </template>,
     );
     await animation.start('foo');
     assert.strictEqual(x.get(), 100);
@@ -79,7 +111,13 @@ module('ported(react) | animation | useAnimation', function (hooks) {
     const variants = { foo: { x: 200 } };
     const x = useMotionValue(0);
     await render(
-      <template><motion.div @variants={{variants}} @animate={{animation}} @style={{hash x=x}} /></template>,
+      <template>
+        <motion.div
+          @variants={{variants}}
+          @animate={{animation}}
+          @style={{hash x=x}}
+        />
+      </template>,
     );
     await animation.start('foo');
     assert.strictEqual(x.get(), 200);
@@ -93,8 +131,15 @@ module('ported(react) | animation | useAnimation', function (hooks) {
     const backgroundColor = useMotionValue('#000');
     await render(
       <template>
-        <motion.div @animate={{controls}} @variants={{variants}} @style={{hash x=x}}>
-          <motion.div @variants={{childVariants}} @style={{hash backgroundColor=backgroundColor}} />
+        <motion.div
+          @animate={{controls}}
+          @variants={{variants}}
+          @style={{hash x=x}}
+        >
+          <motion.div
+            @variants={{childVariants}}
+            @style={{hash backgroundColor=backgroundColor}}
+          />
         </motion.div>
       </template>,
     );
@@ -105,11 +150,20 @@ module('ported(react) | animation | useAnimation', function (hooks) {
   test('respects initial even if passed controls', async function (assert) {
     const controls = useAnimationControls(this.owner);
     await render(
-      <template><motion.div data-testid="el" @animate={{controls}} @initial={{hash x=10 background="#fff"}} /></template>,
+      <template>
+        <motion.div
+          data-testid="el"
+          @animate={{controls}}
+          @initial={{hash x=10 background="#fff"}}
+        />
+      </template>,
     );
     const element = byTestId('el');
     assert.strictEqual(element.style.transform, 'translateX(10px)');
-    assert.strictEqual(getComputedStyle(element).backgroundColor, 'rgb(255, 255, 255)');
+    assert.strictEqual(
+      getComputedStyle(element).backgroundColor,
+      'rgb(255, 255, 255)',
+    );
   });
 
   test('propagates variants to children even if not variants set on controlling component', async function (assert) {
@@ -119,7 +173,10 @@ module('ported(react) | animation | useAnimation', function (hooks) {
     await render(
       <template>
         <motion.div @animate={{controls}}>
-          <motion.div @variants={{childVariants}} @style={{hash backgroundColor=backgroundColor}} />
+          <motion.div
+            @variants={{childVariants}}
+            @style={{hash backgroundColor=backgroundColor}}
+          />
         </motion.div>
       </template>,
     );
@@ -191,7 +248,11 @@ module('ported(react) | animation | useAnimation', function (hooks) {
     const child = { foo: { x: 2 } };
     await render(
       <template>
-        <motion.div @animate={{controls}} @variants={{parent}} @style={{hash x=xa}}>
+        <motion.div
+          @animate={{controls}}
+          @variants={{parent}}
+          @style={{hash x=xa}}
+        >
           <motion.div @variants={{child}} @style={{hash x=xb}} />
         </motion.div>
       </template>,

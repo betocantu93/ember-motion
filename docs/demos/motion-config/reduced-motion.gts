@@ -17,13 +17,22 @@ export default class ReducedMotion extends Component {
         <div class="stage-col">
           <motion.div
             class="box"
-            @animate={{hash x=(if this.isOn 100 -100) rotate=(if this.isOn 180 0) opacity=(if this.isOn 1 0.5)}}
+            @animate={{hash
+              x=(if this.isOn 100 -100)
+              rotate=(if this.isOn 180 0)
+              opacity=(if this.isOn 1 0.5)
+            }}
             @transition={{hash duration=0.8}}
           />
           <div class="stage-row" style="--demo-gap: 8px">
-            <button type="button" class="btn primary" {{on "click" this.toggle}}>Animate</button>
+            <button
+              type="button"
+              class="btn primary"
+              {{on "click" this.toggle}}
+            >Animate</button>
             <button type="button" class="btn" {{on "click" this.toggleReduce}}>
-              reducedMotion: {{mode}}
+              reducedMotion:
+              {{mode}}
             </button>
           </div>
         </div>

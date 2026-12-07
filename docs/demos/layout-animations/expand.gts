@@ -17,7 +17,8 @@ export default class Expand extends Component {
       @style={{hash borderRadius=16}}
       {{on "click" this.toggle}}
     >
-      <motion.h4 @layout="position">Click to {{if this.isOpen "collapse" "expand"}}</motion.h4>
+      <motion.h4 @layout="position">Click to
+        {{if this.isOpen "collapse" "expand"}}</motion.h4>
       {{#if this.isOpen}}
         <motion.p
           @initial={{hash opacity=0}}
@@ -25,8 +26,8 @@ export default class Expand extends Component {
           @transition={{hash delay=0.15}}
         >
           The card animates from its old size to its new one with a transform,
-          so it stays smooth even though width and height changed. Its
-          corners and the heading are scale-corrected along the way.
+          so it stays smooth even though width and height changed. Its corners
+          and the heading are scale-corrected along the way.
         </motion.p>
       {{/if}}
     </motion.div>

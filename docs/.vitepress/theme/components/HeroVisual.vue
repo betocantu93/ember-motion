@@ -43,6 +43,6 @@ const f = (t: number) =>
 const curve = Array.from({ length: 61 }, (_, i) => {
   const x = (i / 60) * 300;
   const y = 70 - 50 * f((i / 60) * 13);
-  return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
-}).join(' ');
+  return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+}).join(" ");
 </script>

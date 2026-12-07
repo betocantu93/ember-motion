@@ -43,7 +43,12 @@ const item = {
       <motion.div
         class="ball hot"
         @animate={{hash y=(array 0 -30 0)}}
-        @transition={{hash duration=1.2 repeat=forever ease="easeInOut" delay=1}}
+        @transition={{hash
+          duration=1.2
+          repeat=forever
+          ease="easeInOut"
+          delay=1
+        }}
       />
     </motion.div>
   </motion.div>

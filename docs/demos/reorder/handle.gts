@@ -29,12 +29,22 @@ class Row extends Component<{ Args: { value: string } }> {
 }
 
 export default class ReorderHandle extends Component {
-  @tracked steps = ['Write the draft', 'Ask for review', 'Address feedback', 'Ship it'];
+  @tracked steps = [
+    'Write the draft',
+    'Ask for review',
+    'Address feedback',
+    'Ship it',
+  ];
 
   setSteps = (steps: string[]) => (this.steps = steps);
 
   <template>
-    <Reorder.Group class="list" style="width: 280px" @values={{this.steps}} @onReorder={{this.setSteps}}>
+    <Reorder.Group
+      class="list"
+      style="width: 280px"
+      @values={{this.steps}}
+      @onReorder={{this.setSteps}}
+    >
       {{#each this.steps key="@identity" as |step|}}
         <Row @value={{step}} />
       {{/each}}

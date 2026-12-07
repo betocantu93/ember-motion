@@ -9,7 +9,9 @@ import { babel } from '@rollup/plugin-babel';
 
 // scripts/check-demos.mjs --only <folder> points this at a generated entry
 // that bundles a single folder of demos.
-const entry = process.env.DEMOS_ENTRY ?? fileURLToPath(new URL('./docs/demos/index.ts', import.meta.url));
+const entry =
+  process.env.DEMOS_ENTRY ??
+  fileURLToPath(new URL('./docs/demos/index.ts', import.meta.url));
 
 export default defineConfig({
   resolve: {

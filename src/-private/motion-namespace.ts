@@ -27,8 +27,16 @@ export type MotionNamespace = MotionComponents &
 
 const cache = new Map<string, unknown>();
 
-const notTags = new Set(['then', 'toJSON', 'constructor', 'valueOf', 'toString', 'prototype']);
-const isTagName = (key: string) => /^[a-zA-Z][a-zA-Z0-9-]*$/.test(key) && !notTags.has(key);
+const notTags = new Set([
+  'then',
+  'toJSON',
+  'constructor',
+  'valueOf',
+  'toString',
+  'prototype',
+]);
+const isTagName = (key: string) =>
+  /^[a-zA-Z][a-zA-Z0-9-]*$/.test(key) && !notTags.has(key);
 
 function componentFor(tag: string) {
   let component = cache.get(tag);

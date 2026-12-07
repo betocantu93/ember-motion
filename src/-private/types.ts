@@ -22,15 +22,15 @@ export type TargetAndTransition = DOMKeyframesDefinition & {
  * The arguments accepted by `<motion.div>`, `<Motion>` and `{{motion}}`.
  * These mirror the props of Motion for React's `motion` component.
  */
-export interface MotionProps
-  extends Omit<
-    MotionNodeOptions,
-    'style' | 'initial' | 'animate' | 'exit' | 'variants' | 'transition'
-  > {
+export interface MotionProps extends Omit<
+  MotionNodeOptions,
+  'style' | 'initial' | 'animate' | 'exit' | 'variants' | 'transition'
+> {
   /** Values to set on mount, a variant label, or `false` to start from `animate`. */
   initial?: boolean | VariantLabels | TargetAndTransition;
   /** Values to animate to, a variant label, or animation controls. */
-  animate?: VariantLabels | TargetAndTransition | LegacyAnimationControls | boolean;
+  animate?:
+    VariantLabels | TargetAndTransition | LegacyAnimationControls | boolean;
   /** Values to animate to when removed inside `<AnimatePresence>`. */
   exit?: VariantLabels | TargetAndTransition;
   /** Named targets. */

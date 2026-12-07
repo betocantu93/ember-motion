@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { withBase } from 'vitepress';
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { withBase } from "vitepress";
 
 /**
  * A grid of live example previews. Each card mounts its Ember demo only
@@ -23,12 +23,15 @@ const props = defineProps<{ items: GalleryItem[] }>();
 type DemosModule = { mount(element: Element, name: string): () => void };
 let demos: Promise<DemosModule> | undefined;
 const loadDemos = () =>
-  (demos ||= import(/* @vite-ignore */ withBase('/demos/demos.js')) as Promise<DemosModule>);
+  (demos ||= import(
+    /* @vite-ignore */ withBase("/demos/demos.js")
+  ) as Promise<DemosModule>);
 
 // Observe the preview frames: the hosts are `display: contents`, so they
 // have no box of their own to intersect.
 const frames = ref<HTMLElement[]>([]);
-const hostOf = (frame: Element) => frame.querySelector<HTMLElement>('.ember-demo')!;
+const hostOf = (frame: Element) =>
+  frame.querySelector<HTMLElement>(".ember-demo")!;
 const teardowns = new Map<Element, () => void>();
 let observer: IntersectionObserver | undefined;
 
@@ -54,7 +57,7 @@ onMounted(() => {
         else hide(host);
       }
     },
-    { rootMargin: '200px 0px' },
+    { rootMargin: "200px 0px" },
   );
   for (const frame of frames.value) observer.observe(frame);
 });
@@ -67,9 +70,17 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="example-gallery">
-    <article v-for="(item, i) in props.items" :key="item.name" class="example-card" :style="{ '--i': i }">
+    <article
+      v-for="(item, i) in props.items"
+      :key="item.name"
+      class="example-card"
+      :style="{ '--i': i }"
+    >
       <div ref="frames" class="example-preview">
-        <div class="example-preview-inner demo-stage" :style="{ '--zoom': item.zoom ?? 0.6 }">
+        <div
+          class="example-preview-inner demo-stage"
+          :style="{ '--zoom': item.zoom ?? 0.6 }"
+        >
           <div class="ember-demo" :data-demo="item.name" />
         </div>
       </div>
@@ -79,7 +90,9 @@ onBeforeUnmount(() => {
         <span v-if="item.tags?.length" class="example-tags">
           <code v-for="tag in item.tags" :key="tag">{{ tag }}</code>
         </span>
-        <span class="example-cta">View code <span aria-hidden="true">→</span></span>
+        <span class="example-cta"
+          >View code <span aria-hidden="true">→</span></span
+        >
       </a>
     </article>
   </div>
@@ -101,7 +114,10 @@ onBeforeUnmount(() => {
   overflow: hidden;
   background: var(--vp-c-bg-elv);
   box-shadow: var(--em-shadow);
-  transition: transform 0.5s var(--em-spring), box-shadow 0.3s, border-color 0.3s;
+  transition:
+    transform 0.5s var(--em-spring),
+    box-shadow 0.3s,
+    border-color 0.3s;
   animation: example-in 0.7s var(--em-spring) both;
   animation-delay: calc(var(--i) * 45ms);
 }
@@ -132,7 +148,12 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border-bottom: 1px solid var(--vp-c-divider);
   background:
-    radial-gradient(circle, var(--demo-dot, rgba(120, 90, 70, 0.18)) 1px, transparent 1px) 0 0 / 18px 18px,
+    radial-gradient(
+        circle,
+        var(--demo-dot, rgba(120, 90, 70, 0.18)) 1px,
+        transparent 1px
+      )
+      0 0 / 18px 18px,
     var(--demo-stage-bg, #fffefc);
 }
 

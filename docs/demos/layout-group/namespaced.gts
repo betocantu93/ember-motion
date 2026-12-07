@@ -28,7 +28,13 @@ class Tabs extends Component<{ Args: { tabs: string[] } }> {
               @transition={{hash type="spring" visualDuration=0.3 bounce=0.2}}
             />
           {{/if}}
-          <span style="position: relative; z-index: 1; color: {{if (eq tab this.selected) '#fff' 'inherit'}}">{{tab}}</span>
+          <span
+            style="position: relative; z-index: 1; color: {{if
+              (eq tab this.selected)
+              '#fff'
+              'inherit'
+            }}"
+          >{{tab}}</span>
         </button>
       {{/each}}
     </nav>

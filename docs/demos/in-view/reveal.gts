@@ -17,9 +17,30 @@ const revealChildren = modifier((root: HTMLElement) => {
 });
 
 <template>
-  <ul class="list card" style="width: min(100%, 320px); height: 200px; overflow-y: auto; padding: 12px" {{revealChildren}}>
-    {{#each (array "Amber" "Ember" "Flame" "Spark" "Glow" "Ash" "Cinder" "Blaze" "Smoke" "Coal") as |name|}}
-      <li class="list-item reveal" style="opacity: 0; transform: translateX(-40px)">{{name}}</li>
+  <ul
+    class="list card"
+    style="width: min(100%, 320px); height: 200px; overflow-y: auto; padding: 12px"
+    {{revealChildren}}
+  >
+    {{#each
+      (array
+        "Amber"
+        "Ember"
+        "Flame"
+        "Spark"
+        "Glow"
+        "Ash"
+        "Cinder"
+        "Blaze"
+        "Smoke"
+        "Coal"
+      )
+      as |name|
+    }}
+      <li
+        class="list-item reveal"
+        style="opacity: 0; transform: translateX(-40px)"
+      >{{name}}</li>
     {{/each}}
   </ul>
 </template>

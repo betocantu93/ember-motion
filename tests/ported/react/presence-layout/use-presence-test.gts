@@ -13,7 +13,12 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
-import { AnimatePresence, usePresence, usePresenceData, type PresenceHandle } from 'ember-motion';
+import {
+  AnimatePresence,
+  usePresence,
+  usePresenceData,
+  type PresenceHandle,
+} from 'ember-motion';
 import { container, wait } from './-utils.ts';
 
 class Visible {
@@ -30,7 +35,9 @@ class Child extends Component {
     super(owner, args);
     handles.push(this.presence);
   }
-  <template><div {{this.presence}}></div></template>
+  <template>
+    <div {{this.presence}}></div>
+  </template>
 }
 
 class ChildA extends Child {}
@@ -44,9 +51,12 @@ module('ported | react | usePresence', function (hooks) {
 
   test('Can defer unmounting', async function (assert) {
     const s = new Visible();
-    await render(<template>
-      <div id="c"><AnimatePresence>{{#if s.isVisible}}<Child />{{/if}}</AnimatePresence></div>
-    </template>);
+    await render(
+      <template>
+        <div id="c"><AnimatePresence>{{#if s.isVisible}}<Child
+              />{{/if}}</AnimatePresence></div>
+      </template>,
+    );
     assert.true(latest().isPresent);
     assert.strictEqual(latest().safeToRemove, null);
 
@@ -62,11 +72,14 @@ module('ported | react | usePresence', function (hooks) {
 
   test('Multiple children can exit', async function (assert) {
     const s = new Visible();
-    await render(<template>
-      <div id="c">
-        <AnimatePresence>{{#if s.isVisible}}<div><ChildA /><ChildB /></div>{{/if}}</AnimatePresence>
-      </div>
-    </template>);
+    await render(
+      <template>
+        <div id="c">
+          <AnimatePresence>{{#if s.isVisible}}<div><ChildA /><ChildB
+                /></div>{{/if}}</AnimatePresence>
+        </div>
+      </template>,
+    );
     const [a, b] = handles;
     s.isVisible = false;
     await settled();
@@ -87,12 +100,15 @@ module('ported | react | usePresence', function (hooks) {
       @tracked other = 0;
     }
     const s = new S();
-    await render(<template>
-      <div id="c">
-        <AnimatePresence>{{#if s.isVisible}}<div><ChildA /><ChildB /></div>{{/if}}</AnimatePresence>
-      </div>
-      <span>{{s.other}}</span>
-    </template>);
+    await render(
+      <template>
+        <div id="c">
+          <AnimatePresence>{{#if s.isVisible}}<div><ChildA /><ChildB
+                /></div>{{/if}}</AnimatePresence>
+        </div>
+        <span>{{s.other}}</span>
+      </template>,
+    );
     const [a, b] = handles;
     s.isVisible = false;
     await settled();
@@ -115,11 +131,15 @@ module('ported | react | usePresence', function (hooks) {
     let count = 0;
     const onExitComplete = () => count++;
     const s = new Visible();
-    await render(<template>
-      <div id="c">
-        <AnimatePresence @onExitComplete={{onExitComplete}}>{{#if s.isVisible}}<Child />{{/if}}</AnimatePresence>
-      </div>
-    </template>);
+    await render(
+      <template>
+        <div id="c">
+          <AnimatePresence @onExitComplete={{onExitComplete}}>{{#if
+              s.isVisible
+            }}<Child />{{/if}}</AnimatePresence>
+        </div>
+      </template>,
+    );
     s.isVisible = false;
     await settled();
 
@@ -140,12 +160,16 @@ module('ported | react | usePresence', function (hooks) {
       @tracked other = 0;
     }
     const s = new S();
-    await render(<template>
-      <div id="c">
-        <AnimatePresence @onExitComplete={{onExitComplete}}>{{#if s.isVisible}}<Child />{{/if}}</AnimatePresence>
-      </div>
-      <span>{{s.other}}</span>
-    </template>);
+    await render(
+      <template>
+        <div id="c">
+          <AnimatePresence @onExitComplete={{onExitComplete}}>{{#if
+              s.isVisible
+            }}<Child />{{/if}}</AnimatePresence>
+        </div>
+        <span>{{s.other}}</span>
+      </template>,
+    );
     s.isVisible = false;
     await settled();
     for (let i = 0; i < 3; i++) {
@@ -162,11 +186,15 @@ module('ported | react | usePresence', function (hooks) {
     let count = 0;
     const onExitComplete = () => count++;
     const s = new Visible();
-    await render(<template>
-      <div id="c">
-        <AnimatePresence @onExitComplete={{onExitComplete}}>{{#if s.isVisible}}<Child />{{/if}}</AnimatePresence>
-      </div>
-    </template>);
+    await render(
+      <template>
+        <div id="c">
+          <AnimatePresence @onExitComplete={{onExitComplete}}>{{#if
+              s.isVisible
+            }}<Child />{{/if}}</AnimatePresence>
+        </div>
+      </template>,
+    );
     s.isVisible = false;
     await settled();
     latest().safeToRemove!();
@@ -198,12 +226,17 @@ module('ported | react | usePresenceData', function (hooks) {
         super(owner, args);
         data = this.presence;
       }
-      <template><div id="test-div" {{this.presence}}></div></template>
+      <template>
+        <div id="test-div" {{this.presence}}></div>
+      </template>
     }
     const s = new Visible();
-    await render(<template>
-      <AnimatePresence @custom={{0.5}}>{{#if s.isVisible}}<DataChild />{{/if}}</AnimatePresence>
-    </template>);
+    await render(
+      <template>
+        <AnimatePresence @custom={{0.5}}>{{#if s.isVisible}}<DataChild
+            />{{/if}}</AnimatePresence>
+      </template>,
+    );
     // Glimmer doesn't re-render removed content, so read it from JS.
     assert.strictEqual(data!.custom, 0.5);
     assert.true(data!.isPresent);
@@ -218,7 +251,11 @@ module('ported | react | usePresenceData', function (hooks) {
 
   test('returns undefined when not within AnimatePresence', async function (assert) {
     const handle = usePresenceData();
-    await render(<template><div id="test-div" {{handle}}></div></template>);
+    await render(
+      <template>
+        <div id="test-div" {{handle}}></div>
+      </template>,
+    );
     assert.strictEqual(handle.custom, undefined);
     assert.true(handle.isPresent);
   });

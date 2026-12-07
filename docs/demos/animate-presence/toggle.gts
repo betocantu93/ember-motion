@@ -10,7 +10,10 @@ export default class Toggle extends Component {
   toggle = () => (this.isVisible = !this.isVisible);
 
   <template>
-    <div class="stage-col" style="height: 220px; justify-content: space-between">
+    <div
+      class="stage-col"
+      style="height: 220px; justify-content: space-between"
+    >
       <div style="height: 120px; display: grid; place-items: center">
         <AnimatePresence @initial={{false}}>
           {{#if this.isVisible}}

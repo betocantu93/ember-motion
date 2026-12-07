@@ -97,7 +97,10 @@ export class PresenceChild {
     this.context = this.makeContext(true, initial);
   }
 
-  makeContext(isPresent: boolean, initial: false | undefined): PresenceContextProps {
+  makeContext(
+    isPresent: boolean,
+    initial: false | undefined,
+  ): PresenceContextProps {
     return {
       id: this.id,
       isPresent,
@@ -133,7 +136,11 @@ export class PresenceChild {
     for (const done of this.exits.values()) if (!done) return;
 
     for (const state of this.states) {
-      if (state.props.layoutId !== undefined && isLayoutHandoffPending(state.projection)) return;
+      if (
+        state.props.layoutId !== undefined &&
+        isLayoutHandoffPending(state.projection)
+      )
+        return;
     }
 
     this.isComplete = true;
@@ -191,7 +198,9 @@ export class Presence {
     let child = this.children.get(root);
     if (!child || child.isExiting) {
       const initial =
-        this.isInitialRender && this.options.initial === false ? false : undefined;
+        this.isInitialRender && this.options.initial === false
+          ? false
+          : undefined;
       child = new PresenceChild(this, root, initial);
       this.children.set(root, child);
     }
@@ -208,7 +217,8 @@ export class Presence {
   readonly id = `presence-group-${childId++}`;
 
   private connectParent() {
-    if (!this.options.propagate || this.parentChild || !this.block.start) return;
+    if (!this.options.propagate || this.parentChild || !this.block.start)
+      return;
     const parent = findBlock<Presence>(this.block.start, 'presence')?.value;
     const parentChild = parent?.childFor(this.block.start);
     if (!parent || !parentChild) return;
@@ -446,8 +456,12 @@ export class Presence {
      */
     const after = root.getBoundingClientRect();
     // Screen pixels to the offsetParent's CSS pixels, should it be scaled.
-    const scaleX = parent ? parent.getBoundingClientRect().width / parent.offsetWidth || 1 : 1;
-    const scaleY = parent ? parent.getBoundingClientRect().height / parent.offsetHeight || 1 : 1;
+    const scaleX = parent
+      ? parent.getBoundingClientRect().width / parent.offsetWidth || 1
+      : 1;
+    const scaleY = parent
+      ? parent.getBoundingClientRect().height / parent.offsetHeight || 1
+      : 1;
     const dx = (box.left - after.left) / scaleX;
     const dy = (box.top - after.top) / scaleY;
     if (Math.abs(dx) > 0.5) {
@@ -512,7 +526,11 @@ export class Presence {
      * before the parent's exit starts, so check again after the render.
      */
     if (this.parentChild && !this.parent?.isDestroyed && !this.isDestroyed) {
-      if (this.parentChild.isExiting && !this.parentChild.isComplete && this.exiting.size) {
+      if (
+        this.parentChild.isExiting &&
+        !this.parentChild.isComplete &&
+        this.exiting.size
+      ) {
         this.pendingDestroy = true;
         return;
       }
@@ -520,7 +538,12 @@ export class Presence {
         this.pendingDestroy = true;
         afterFlush(() => {
           if (this.isDestroyed) return;
-          if (this.parentChild?.isExiting && !this.parentChild.isComplete && this.exiting.size) return;
+          if (
+            this.parentChild?.isExiting &&
+            !this.parentChild.isComplete &&
+            this.exiting.size
+          )
+            return;
           this.destroy();
         });
         return;
@@ -561,4 +584,3 @@ function isLayoutHandoffPending(projection: unknown) {
   const lead = node!.getStack?.()?.lead;
   return !lead || lead === node || lead.currentAnimation === animation;
 }
-

@@ -18,10 +18,15 @@ export default class Status extends Component {
   <template>
     <div class="stage-col">
       <span class="pill {{if this.reducedMotion.current 'active'}}">
-        Reduced motion: {{if this.reducedMotion.current "on" "off"}}
+        Reduced motion:
+        {{if this.reducedMotion.current "on" "off"}}
       </span>
       <motion.div class="box" @animate={{this.target}} />
-      <button type="button" class="btn primary" {{on "click" this.toggle}}>Toggle</button>
+      <button
+        type="button"
+        class="btn primary"
+        {{on "click" this.toggle}}
+      >Toggle</button>
     </div>
   </template>
 }

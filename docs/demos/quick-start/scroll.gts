@@ -12,7 +12,9 @@ export default class ScrollDemo extends Component {
       {{this.scroller}}
       style="height: 260px; width: 320px; overflow-y: auto; padding: 12px 0"
     >
-      <p style="text-align: center; color: var(--vp-c-text-2); margin: 0 0 160px">
+      <p
+        style="text-align: center; color: var(--vp-c-text-2); margin: 0 0 160px"
+      >
         Scroll down ↓
       </p>
       <div class="stage-col">

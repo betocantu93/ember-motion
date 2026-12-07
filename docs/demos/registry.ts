@@ -7,8 +7,12 @@ type Demos = Record<string, { default: object }>;
  * pair the docs site and scripts/check-demos.mjs expect.
  */
 export function registry(demos: Demos, base = './') {
-  const names = Object.keys(demos).map((path) => base.slice(2) + path.slice(2, -4));
-  const byName = new Map(names.map((name, i) => [name, Object.values(demos)[i]!]));
+  const names = Object.keys(demos).map(
+    (path) => base.slice(2) + path.slice(2, -4),
+  );
+  const byName = new Map(
+    names.map((name, i) => [name, Object.values(demos)[i]!]),
+  );
 
   function mount(element: Element, name: string): () => void {
     const demo = byName.get(name);

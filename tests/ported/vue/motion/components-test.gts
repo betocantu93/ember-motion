@@ -48,7 +48,10 @@ module('ported(vue) | components | svg row-value', function (hooks) {
     const stroke = motionValue('red');
     await render(
       <template>
-        <svg><motion.path data-testid="path" @style={{hash opacity=opacity stroke=stroke}} /></svg>
+        <svg><motion.path
+            data-testid="path"
+            @style={{hash opacity=opacity stroke=stroke}}
+          /></svg>
       </template>,
     );
     const path = byTestId<SVGPathElement>('path');
@@ -67,7 +70,12 @@ module('ported(vue) | components | svg row-value', function (hooks) {
   test('should update stroke-width', async function (assert) {
     const strokeWidth = motionValue(2);
     await render(
-      <template><svg><motion.path data-testid="path" @style={{hash strokeWidth=strokeWidth}} /></svg></template>,
+      <template>
+        <svg><motion.path
+            data-testid="path"
+            @style={{hash strokeWidth=strokeWidth}}
+          /></svg>
+      </template>,
     );
     const path = byTestId<SVGPathElement>('path');
     assert.strictEqual(getComputedStyle(path).strokeWidth, '2px');
@@ -83,19 +91,30 @@ module('ported(vue) | components | transformTemplate', function (hooks) {
 
   test('formats the transform written on each re-render', async function (assert) {
     const p = trackedObject({ label: 'a' });
-    const transformTemplate = (_: unknown, generated: string) => `${generated} rotate(1deg)`;
+    const transformTemplate = (_: unknown, generated: string) =>
+      `${generated} rotate(1deg)`;
     await render(
       <template>
-        <motion.div data-testid="el" @style={{hash x=10}} @transformTemplate={{transformTemplate}}>{{p.label}}</motion.div>
+        <motion.div
+          data-testid="el"
+          @style={{hash x=10}}
+          @transformTemplate={{transformTemplate}}
+        >{{p.label}}</motion.div>
       </template>,
     );
     const element = byTestId('el');
-    assert.strictEqual(element.style.transform, 'translateX(10px) rotate(1deg)');
+    assert.strictEqual(
+      element.style.transform,
+      'translateX(10px) rotate(1deg)',
+    );
 
     p.label = 'b';
     await settled();
     assert.strictEqual(element.textContent, 'b');
-    assert.strictEqual(element.style.transform, 'translateX(10px) rotate(1deg)');
+    assert.strictEqual(
+      element.style.transform,
+      'translateX(10px) rotate(1deg)',
+    );
   });
 });
 
@@ -120,142 +139,178 @@ function project(opts: ArcOptions, fromX: number, fromY: number) {
 
 const close = (a: number, b: number) => Math.abs(a - b) < 0.005;
 
-module('ported(vue) | components | arc() interpolateProjection geometry', function () {
-  test('returns the from point at t=0 and the layout origin at t=1', function (assert) {
-    const interp = project({ strength: 1 }, -200, 0);
-    assert.true(close(interp(0).x, -200));
-    assert.true(close(interp(0).y, 0));
-    assert.true(close(interp(1).x, 0));
-    assert.true(close(interp(1).y, 0));
-  });
+module(
+  'ported(vue) | components | arc() interpolateProjection geometry',
+  function () {
+    test('returns the from point at t=0 and the layout origin at t=1', function (assert) {
+      const interp = project({ strength: 1 }, -200, 0);
+      assert.true(close(interp(0).x, -200));
+      assert.true(close(interp(0).y, 0));
+      assert.true(close(interp(1).x, 0));
+      assert.true(close(interp(1).y, 0));
+    });
 
-  test('strength=1 horizontal bulges perpendicular by ~half travel at t=0.5', function (assert) {
-    const mid = project({ strength: 1 }, -200, 0)(0.5);
-    assert.true(close(mid.x, -100), String(mid.x));
-    assert.true(close(Math.abs(mid.y), 100), String(mid.y));
-  });
+    test('strength=1 horizontal bulges perpendicular by ~half travel at t=0.5', function (assert) {
+      const mid = project({ strength: 1 }, -200, 0)(0.5);
+      assert.true(close(mid.x, -100), String(mid.x));
+      assert.true(close(Math.abs(mid.y), 100), String(mid.y));
+    });
 
-  test('strength=0 produces a straight line at the midpoint', function (assert) {
-    const mid = project({ strength: 0 }, -200, 100)(0.5);
-    assert.true(close(mid.x, -100));
-    assert.true(close(mid.y, 50));
-  });
+    test('strength=0 produces a straight line at the midpoint', function (assert) {
+      const mid = project({ strength: 0 }, -200, 100)(0.5);
+      assert.true(close(mid.x, -100));
+      assert.true(close(mid.y, 50));
+    });
 
-  test('default strength (no options) produces a curve', function (assert) {
-    const mid = project({}, -200, 0)(0.5);
-    assert.ok(Math.abs(mid.y) > 0);
-  });
+    test('default strength (no options) produces a curve', function (assert) {
+      const mid = project({}, -200, 0)(0.5);
+      assert.ok(Math.abs(mid.y) > 0);
+    });
 
-  test('direction="cw" bulges the opposite side from "ccw"', function (assert) {
-    const cw = project({ strength: 1, direction: 'cw' }, -200, 0)(0.5);
-    const ccw = project({ strength: 1, direction: 'ccw' }, -200, 0)(0.5);
-    assert.strictEqual(Math.sign(cw.y), -Math.sign(ccw.y));
-  });
+    test('direction="cw" bulges the opposite side from "ccw"', function (assert) {
+      const cw = project({ strength: 1, direction: 'cw' }, -200, 0)(0.5);
+      const ccw = project({ strength: 1, direction: 'ccw' }, -200, 0)(0.5);
+      assert.strictEqual(Math.sign(cw.y), -Math.sign(ccw.y));
+    });
 
-  test('auto direction bulges the same screen side across a clean reversal', function (assert) {
-    const right = project({ strength: 1 }, -200, 0)(0.5);
-    const left = project({ strength: 1 }, 200, 0)(0.5);
-    assert.strictEqual(Math.sign(right.y), Math.sign(left.y));
-  });
+    test('auto direction bulges the same screen side across a clean reversal', function (assert) {
+      const right = project({ strength: 1 }, -200, 0)(0.5);
+      const left = project({ strength: 1 }, 200, 0)(0.5);
+      assert.strictEqual(Math.sign(right.y), Math.sign(left.y));
+    });
 
-  test('peak shifts the apex along the chord', function (assert) {
-    const early = project({ strength: 1, peak: 0.2 }, -200, 0)(0.5);
-    const late = project({ strength: 1, peak: 0.8 }, -200, 0)(0.5);
-    assert.ok(early.x < late.x);
-  });
+    test('peak shifts the apex along the chord', function (assert) {
+      const early = project({ strength: 1, peak: 0.2 }, -200, 0)(0.5);
+      const late = project({ strength: 1, peak: 0.8 }, -200, 0)(0.5);
+      assert.ok(early.x < late.x);
+    });
 
-  test('rotate false omits rotate', function (assert) {
-    assert.strictEqual(project({ strength: 1 }, -200, 0)(0.5).rotate, undefined);
-  });
+    test('rotate false omits rotate', function (assert) {
+      assert.strictEqual(
+        project({ strength: 1 }, -200, 0)(0.5).rotate,
+        undefined,
+      );
+    });
 
-  test('rotate true returns rotation normalized to 0 at the endpoints', function (assert) {
-    const interp = project({ strength: 1, rotate: true }, -200, 0);
-    assert.notStrictEqual(interp(0.5).rotate, undefined);
-    assert.true(close(interp(0).rotate!, 0));
-    assert.true(close(interp(1).rotate!, 0));
-  });
+    test('rotate true returns rotation normalized to 0 at the endpoints', function (assert) {
+      const interp = project({ strength: 1, rotate: true }, -200, 0);
+      assert.notStrictEqual(interp(0.5).rotate, undefined);
+      assert.true(close(interp(0).rotate!, 0));
+      assert.true(close(interp(1).rotate!, 0));
+    });
 
-  test('rotate number scales rotation intensity', function (assert) {
-    const full = project({ strength: 1, rotate: 1 }, -200, 0)(0.25);
-    const half = project({ strength: 1, rotate: 0.5 }, -200, 0)(0.25);
-    assert.true(close(Math.abs(half.rotate!), Math.abs(full.rotate!) * 0.5));
-  });
+    test('rotate number scales rotation intensity', function (assert) {
+      const full = project({ strength: 1, rotate: 1 }, -200, 0)(0.25);
+      const half = project({ strength: 1, rotate: 0.5 }, -200, 0)(0.25);
+      assert.true(close(Math.abs(half.rotate!), Math.abs(full.rotate!) * 0.5));
+    });
 
-  test('does not arc for movements below the 20px minimum distance', function (assert) {
-    assert.strictEqual(
-      arc({ strength: 1 }).interpolateProjection({
-        x: { translate: -10 },
-        y: { translate: 0 },
-      } as never),
-      undefined,
-    );
-  });
-});
+    test('does not arc for movements below the 20px minimum distance', function (assert) {
+      assert.strictEqual(
+        arc({ strength: 1 }).interpolateProjection({
+          x: { translate: -10 },
+          y: { translate: 0 },
+        } as never),
+        undefined,
+      );
+    });
+  },
+);
 
-module('ported(vue) | components | transition.path integration', function (hooks) {
-  setupRenderingTest(hooks);
+module(
+  'ported(vue) | components | transition.path integration',
+  function (hooks) {
+    setupRenderingTest(hooks);
 
-  test('exports arc() returning a MotionPath with both hooks', function (assert) {
-    const path = arc();
-    assert.strictEqual(typeof path.animateValues, 'function');
-    assert.strictEqual(typeof path.interpolateProjection, 'function');
-  });
+    test('exports arc() returning a MotionPath with both hooks', function (assert) {
+      const path = arc();
+      assert.strictEqual(typeof path.animateValues, 'function');
+      assert.strictEqual(typeof path.interpolateProjection, 'function');
+    });
 
-  test('routes transition.path into the keyframe pipeline (path hook is invoked)', async function (assert) {
-    const animateVisualElement = spy();
-    const spyPath: MotionPath = {
-      animateVisualElement,
-      interpolateProjection: () => undefined,
-    };
-    await render(
-      <template>
-        <motion.div @animate={{hash x=200 y=100}} @transition={{hash path=spyPath duration=0}} />
-      </template>,
-    );
-    await wait(30);
-    assert.ok(animateVisualElement.calls.length > 0);
-    const target = animateVisualElement.calls[0]![1] as Record<string, unknown>;
-    assert.strictEqual(target.x, 200);
-    assert.strictEqual(target.y, 100);
-  });
+    test('routes transition.path into the keyframe pipeline (path hook is invoked)', async function (assert) {
+      const animateVisualElement = spy();
+      const spyPath: MotionPath = {
+        animateVisualElement,
+        interpolateProjection: () => undefined,
+      };
+      await render(
+        <template>
+          <motion.div
+            @animate={{hash x=200 y=100}}
+            @transition={{hash path=spyPath duration=0}}
+          />
+        </template>,
+      );
+      await wait(30);
+      assert.ok(animateVisualElement.calls.length > 0);
+      const target = animateVisualElement.calls[0]![1] as Record<
+        string,
+        unknown
+      >;
+      assert.strictEqual(target.x, 200);
+      assert.strictEqual(target.y, 100);
+    });
 
-  test('routes transition.path through animateValues for DOM elements', async function (assert) {
-    const animateValues = spy();
-    const spyPath: MotionPath = {
-      animateValues,
-      interpolateProjection: () => undefined,
-    };
-    await render(
-      <template>
-        <motion.div @animate={{hash x=200 y=100}} @transition={{hash path=spyPath duration=0}} />
-      </template>,
-    );
-    await wait(30);
-    assert.ok(animateValues.calls.length > 0);
-    const target = animateValues.calls[0]![1] as Record<string, unknown>;
-    assert.strictEqual(target.x, 200);
-    assert.strictEqual(target.y, 100);
-  });
+    test('routes transition.path through animateValues for DOM elements', async function (assert) {
+      const animateValues = spy();
+      const spyPath: MotionPath = {
+        animateValues,
+        interpolateProjection: () => undefined,
+      };
+      await render(
+        <template>
+          <motion.div
+            @animate={{hash x=200 y=100}}
+            @transition={{hash path=spyPath duration=0}}
+          />
+        </template>,
+      );
+      await wait(30);
+      assert.ok(animateValues.calls.length > 0);
+      const target = animateValues.calls[0]![1] as Record<string, unknown>;
+      assert.strictEqual(target.x, 200);
+      assert.strictEqual(target.y, 100);
+    });
 
-  test('real arc() drives x/y to the target on completion', async function (assert) {
-    const path = arc();
-    await render(
-      <template>
-        <motion.div data-testid="motion" @animate={{hash x=200 y=100}} @transition={{hash path=path duration=0}} />
-      </template>,
-    );
-    await wait(60);
-    const transform = byTestId('motion').style.transform;
-    assert.ok(transform.includes('200'), transform);
-    assert.ok(transform.includes('100'), transform);
-  });
-});
+    test('real arc() drives x/y to the target on completion', async function (assert) {
+      const path = arc();
+      await render(
+        <template>
+          <motion.div
+            data-testid="motion"
+            @animate={{hash x=200 y=100}}
+            @transition={{hash path=path duration=0}}
+          />
+        </template>,
+      );
+      await wait(60);
+      const transform = byTestId('motion').style.transform;
+      assert.ok(transform.includes('200'), transform);
+      assert.ok(transform.includes('100'), transform);
+    });
+  },
+);
 
 module('ported(vue) | components | fx marker', function (hooks) {
   setupRenderingTest(hooks);
 
-  const values = [true, false, '', undefined, true, false, true, undefined] as const;
-  const expectMarker = (assert: Assert, element: Element, enabled: boolean, label: string) => {
+  const values = [
+    true,
+    false,
+    '',
+    undefined,
+    true,
+    false,
+    true,
+    undefined,
+  ] as const;
+  const expectMarker = (
+    assert: Assert,
+    element: Element,
+    enabled: boolean,
+    label: string,
+  ) => {
     assert.strictEqual(element.matches('[fx]'), enabled, label);
     assert.strictEqual(element.getAttribute('fx'), enabled ? '' : null, label);
   };
@@ -272,13 +327,19 @@ module('ported(vue) | components | fx marker', function (hooks) {
       </template>,
     );
     const targets = ['html', 'svg', 'input', 'generic', 'modifier'];
-    for (const id of targets) expectMarker(assert, byTestId(id), false, `${id}: omitted`);
+    for (const id of targets)
+      expectMarker(assert, byTestId(id), false, `${id}: omitted`);
 
     for (const fx of values) {
       p.fx = fx;
       await settled();
       for (const id of targets) {
-        expectMarker(assert, byTestId(id), fx === true || fx === '', `${id}: ${String(fx)}`);
+        expectMarker(
+          assert,
+          byTestId(id),
+          fx === true || fx === '',
+          `${id}: ${String(fx)}`,
+        );
       }
     }
   });

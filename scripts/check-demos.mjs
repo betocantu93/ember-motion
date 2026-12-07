@@ -29,8 +29,13 @@ if (args['no-build'] === undefined) {
   let entry;
   if (args.only) {
     const folder = args.only.replace(/^\/+|\/+$/g, '');
-    if (!/^[\w/-]+$/.test(folder)) throw new Error(`--only: bad folder ${folder}`);
-    entry = join(root, 'docs/demos', `.only-${folder.replaceAll('/', '--')}.ts`);
+    if (!/^[\w/-]+$/.test(folder))
+      throw new Error(`--only: bad folder ${folder}`);
+    entry = join(
+      root,
+      'docs/demos',
+      `.only-${folder.replaceAll('/', '--')}.ts`,
+    );
     await writeFile(
       entry,
       `import { registry } from './registry.ts';\n` +
@@ -40,11 +45,24 @@ if (args['no-build'] === undefined) {
     );
   }
   try {
-    execFileSync('npx', ['vite', 'build', '--config', 'vite.demos.config.mjs', '--outDir', out, '--logLevel', 'error'], {
-      cwd: root,
-      stdio: 'inherit',
-      env: entry ? { ...process.env, DEMOS_ENTRY: entry } : process.env,
-    });
+    execFileSync(
+      'npx',
+      [
+        'vite',
+        'build',
+        '--config',
+        'vite.demos.config.mjs',
+        '--outDir',
+        out,
+        '--logLevel',
+        'error',
+      ],
+      {
+        cwd: root,
+        stdio: 'inherit',
+        env: entry ? { ...process.env, DEMOS_ENTRY: entry } : process.env,
+      },
+    );
   } finally {
     if (entry) await rm(entry, { force: true });
   }
@@ -62,14 +80,20 @@ const page = `<!doctype html><html><head><meta charset="utf-8">
   window.__ready = true;
 </script></body></html>`;
 
-const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
+const types = {
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.html': 'text/html',
+};
 const server = createServer(async (req, res) => {
   const url = req.url.split('?')[0];
   try {
     let body;
     if (url === '/' || url === '/index.html') body = page;
-    else if (url.startsWith('/demos/')) body = await readFile(join(out, url.slice(7)));
-    else if (url.startsWith('/theme/')) body = await readFile(join(theme, url.slice(7)));
+    else if (url.startsWith('/demos/'))
+      body = await readFile(join(out, url.slice(7)));
+    else if (url.startsWith('/theme/'))
+      body = await readFile(join(theme, url.slice(7)));
     else throw new Error('404');
     res.writeHead(200, { 'content-type': types[extname(url)] ?? 'text/html' });
     res.end(body);
@@ -101,13 +125,18 @@ try {
   if (args.shots) await mkdir(args.shots, { recursive: true });
 
   for (const name of names) {
-    const page = await browser.newPage({ viewport: { width: 760, height: 480 } });
+    const page = await browser.newPage({
+      viewport: { width: 760, height: 480 },
+    });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(`http://localhost:${port}/`);
     await page.waitForFunction(() => window.__ready);
-    await page.evaluate((n) => window.__demos.mount(document.getElementById('host'), n), name);
+    await page.evaluate(
+      (n) => window.__demos.mount(document.getElementById('host'), n),
+      name,
+    );
     await page.waitForTimeout(wait);
     if (interact) {
       try {
@@ -116,10 +145,17 @@ try {
         errors.push(`interaction: ${e.message}`);
       }
     }
-    const empty = await page.evaluate(() => !document.getElementById('host').children.length);
+    const empty = await page.evaluate(
+      () => !document.getElementById('host').children.length,
+    );
     if (empty) errors.push('rendered nothing');
-    if (args.shots) await page.screenshot({ path: join(args.shots, `${name.replaceAll('/', '__')}.png`) });
-    console.log(`${errors.length ? 'FAIL' : 'ok  '} ${name}${errors.length ? `: ${errors.join(' | ')}` : ''}`);
+    if (args.shots)
+      await page.screenshot({
+        path: join(args.shots, `${name.replaceAll('/', '__')}.png`),
+      });
+    console.log(
+      `${errors.length ? 'FAIL' : 'ok  '} ${name}${errors.length ? `: ${errors.join(' | ')}` : ''}`,
+    );
     if (errors.length) failures.push(name);
     await page.close();
   }
@@ -128,5 +164,7 @@ try {
   server.close();
 }
 
-console.log(`\n${names.length - failures.length}/${names.length} demos mounted without errors.`);
+console.log(
+  `\n${names.length - failures.length}/${names.length} demos mounted without errors.`,
+);
 process.exit(failures.length ? 1 : 0);

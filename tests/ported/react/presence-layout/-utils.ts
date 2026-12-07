@@ -13,7 +13,10 @@ export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Poll until `condition` holds (fails the test on timeout). */
 export const until = (condition: () => unknown, timeout = 3000) =>
-  waitUntil(() => Boolean(condition()), { timeout, timeoutMessage: `timed out waiting for ${String(condition)}` });
+  waitUntil(() => Boolean(condition()), {
+    timeout,
+    timeoutMessage: `timed out waiting for ${String(condition)}`,
+  });
 
 /** The element with id `c`, which tests use as their container. */
 export const container = () => document.getElementById('c')!;
@@ -29,9 +32,13 @@ export const byTestId = (id: string | number) =>
 export function setupUnscaledContainer(hooks: NestedHooks) {
   const className = 'ember-testing-container-full-screen';
   hooks.beforeEach(() => {
-    document.getElementById('ember-testing-container')?.classList.add(className);
+    document
+      .getElementById('ember-testing-container')
+      ?.classList.add(className);
   });
   hooks.afterEach(() => {
-    document.getElementById('ember-testing-container')?.classList.remove(className);
+    document
+      .getElementById('ember-testing-container')
+      ?.classList.remove(className);
   });
 }

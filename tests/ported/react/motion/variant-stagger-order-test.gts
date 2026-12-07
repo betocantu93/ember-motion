@@ -24,7 +24,11 @@ async function renderList(transition: unknown, values: MotionValue<number>[]) {
     <template>
       <motion.div @animate={{p.label}} @variants={{variants}}>
         {{#each values as |opacity|}}
-          <motion.div @style={{hash opacity=opacity}} @variants={{childVariants}} @transition={{hash type=false}} />
+          <motion.div
+            @style={{hash opacity=opacity}}
+            @variants={{childVariants}}
+            @transition={{hash type=false}}
+          />
         {{/each}}
       </motion.div>
     </template>,

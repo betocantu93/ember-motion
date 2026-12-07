@@ -3,7 +3,12 @@ import { tracked } from '@glimmer/tracking';
 import { Reorder } from 'ember-motion';
 
 export default class ReorderList extends Component {
-  @tracked items = ['🍊 Clementine', '🍋 Lemon', '🍓 Strawberry', '🫐 Blueberry'];
+  @tracked items = [
+    '🍊 Clementine',
+    '🍋 Lemon',
+    '🍓 Strawberry',
+    '🫐 Blueberry',
+  ];
 
   setItems = (items: string[]) => (this.items = items);
 

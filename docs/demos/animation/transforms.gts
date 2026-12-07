@@ -24,13 +24,37 @@ export default class Transforms extends Component {
         @animate={{hash x=this.x rotate=this.rotate scale=this.scale}}
         @transition={{hash type="spring" bounce=0.2}}
       />
-      <div style="display: grid; grid-template-columns: auto 200px; gap: 6px 12px; font-size: 13px">
+      <div
+        style="display: grid; grid-template-columns: auto 200px; gap: 6px 12px; font-size: 13px"
+      >
         <label for="t-x">x</label>
-        <input id="t-x" type="range" min="-150" max="150" value={{this.x}} {{on "input" this.setX}} />
+        <input
+          id="t-x"
+          type="range"
+          min="-150"
+          max="150"
+          value={{this.x}}
+          {{on "input" this.setX}}
+        />
         <label for="t-rotate">rotate</label>
-        <input id="t-rotate" type="range" min="-180" max="180" value={{this.rotate}} {{on "input" this.setRotate}} />
+        <input
+          id="t-rotate"
+          type="range"
+          min="-180"
+          max="180"
+          value={{this.rotate}}
+          {{on "input" this.setRotate}}
+        />
         <label for="t-scale">scale</label>
-        <input id="t-scale" type="range" min="0.5" max="1.5" step="0.05" value={{this.scale}} {{on "input" this.setScale}} />
+        <input
+          id="t-scale"
+          type="range"
+          min="0.5"
+          max="1.5"
+          step="0.05"
+          value={{this.scale}}
+          {{on "input" this.setScale}}
+        />
       </div>
     </div>
   </template>

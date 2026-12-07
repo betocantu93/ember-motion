@@ -22,7 +22,8 @@ export default class Handle extends Component {
         {{on "pointerdown" this.startDrag}}
       >⠿ Drag me here</div>
       <h4>Draggable by its handle</h4>
-      <p>Pressing the card body does nothing: dragging only starts from the handle.</p>
+      <p>Pressing the card body does nothing: dragging only starts from the
+        handle.</p>
     </motion.div>
   </template>
 }

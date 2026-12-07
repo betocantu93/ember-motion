@@ -28,7 +28,8 @@ export default defineConfig({
     // interpolation (fenced blocks are already escaped).
     config(md) {
       const render = md.renderer.rules.code_inline!;
-      md.renderer.rules.code_inline = (...args) => render(...args).replace('<code', '<code v-pre');
+      md.renderer.rules.code_inline = (...args) =>
+        render(...args).replace('<code', '<code v-pre');
     },
   },
 
@@ -37,9 +38,17 @@ export default defineConfig({
     siteTitle: 'ember-motion',
 
     nav: [
-      { text: 'Guide', link: '/docs/', activeMatch: '^/docs/(?!quick-start|examples)' },
+      {
+        text: 'Guide',
+        link: '/docs/',
+        activeMatch: '^/docs/(?!quick-start|examples)',
+      },
       { text: 'Quick start', link: '/docs/quick-start' },
-      { text: 'Examples', link: '/docs/examples/', activeMatch: '^/docs/examples/' },
+      {
+        text: 'Examples',
+        link: '/docs/examples/',
+        activeMatch: '^/docs/examples/',
+      },
     ],
 
     sidebar: { '/docs/examples/': examplesSidebar, '/docs/': sidebar },

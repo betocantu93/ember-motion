@@ -717,7 +717,11 @@ export function useAnimate<E extends Element = HTMLElement>(owner: Owner) {
     // As in React, motion isn't reduced unless a `<MotionConfig>` asks.
     const mode = config?.reducedMotion ?? 'never';
     const reduceMotion =
-      mode === 'always' ? true : mode === 'never' ? false : prefersReducedMotionNow() || undefined;
+      mode === 'always'
+        ? true
+        : mode === 'never'
+          ? false
+          : prefersReducedMotionNow() || undefined;
     const skipAnimations = config?.skipAnimations;
     if (reduceMotion === undefined && skipAnimations === undefined) {
       return (scopedAnimate as (...a: unknown[]) => unknown)(...args);

@@ -15,7 +15,11 @@ export default class Target extends Component {
   });
   scale = useTransform(this.scroll.scrollYProgress, [0, 0.5, 1], [0.4, 1, 0.4]);
   rotate = useTransform(this.scroll.scrollYProgress, [0, 1], [-90, 90]);
-  opacity = useTransform(this.scroll.scrollYProgress, [0, 0.5, 1], [0.2, 1, 0.2]);
+  opacity = useTransform(
+    this.scroll.scrollYProgress,
+    [0, 0.5, 1],
+    [0.2, 1, 0.2],
+  );
 
   <template>
     <div
@@ -23,12 +27,18 @@ export default class Target extends Component {
       style="width: min(100%, 360px); height: 220px; overflow-y: auto; padding: 0"
       {{this.container}}
     >
-      <div style="height: 130px; display: grid; place-items: center; opacity: 0.6">Scroll down</div>
+      <div
+        style="height: 130px; display: grid; place-items: center; opacity: 0.6"
+      >Scroll down</div>
       <div style="display: grid; place-items: center; padding: 20px 0">
         <motion.div
           class="box"
           {{this.target}}
-          @style={{hash scale=this.scale rotate=this.rotate opacity=this.opacity}}
+          @style={{hash
+            scale=this.scale
+            rotate=this.rotate
+            opacity=this.opacity
+          }}
         />
       </div>
       <div style="height: 240px"></div>

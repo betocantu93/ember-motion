@@ -3,10 +3,7 @@
  * and drag measurement) from Ember's render cycle. Ported from
  * framer-motion's MeasureLayout (MIT, Copyright (c) 2018 Framer B.V.).
  */
-import {
-  globalProjectionState,
-  type IProjectionNode,
-} from 'motion-dom';
+import { globalProjectionState, type IProjectionNode } from 'motion-dom';
 import { addBeforeRender, requestFlush } from './scheduler.ts';
 import type { MotionState } from './state.ts';
 
@@ -25,7 +22,8 @@ const layoutOptions = ({ layout, layoutDependency, layoutAnchor }: Props) => ({
  */
 function nodeOf(state: MotionState): IProjectionNode | undefined {
   const projection = state.projection;
-  return projection && !(projection as { isMeasureOnly?: boolean }).isMeasureOnly
+  return projection &&
+    !(projection as { isMeasureOnly?: boolean }).isMeasureOnly
     ? projection
     : undefined;
 }
@@ -39,7 +37,10 @@ function switchLayoutId(projection: IProjectionNode, layoutId?: string) {
   stack?.remove(projection);
   const lead = stack?.lead;
   if (stack?.prevLead === projection && lead!.resumeFrom === projection) {
-    lead!.resumeFrom = lead!.currentAnimation = projection.resumingFrom = undefined;
+    lead!.resumeFrom =
+      lead!.currentAnimation =
+      projection.resumingFrom =
+        undefined;
   }
   projection.options.layoutId = layoutId;
 
@@ -154,14 +155,18 @@ class LayoutTracker {
 
     for (const state of this.states) {
       const projection = this.nodes.get(state);
-      if (!projection || !state.isMounted || !state.element.isConnected) continue;
+      if (!projection || !state.isMounted || !state.element.isConnected)
+        continue;
 
       const live = state.liveArgs;
-      const layoutDependency = live ? live.layoutDependency : state.props.layoutDependency;
+      const layoutDependency = live
+        ? live.layoutDependency
+        : state.props.layoutDependency;
       const prevDependency = this.dependencies.get(state);
       this.dependencies.set(state, layoutDependency);
 
-      const isPresent = !state.presenceChild || state.presenceChild.context.isPresent;
+      const isPresent =
+        !state.presenceChild || state.presenceChild.context.isPresent;
       projection.isPresent = isPresent;
 
       // A changed layoutId moves the node to another stack.
@@ -172,7 +177,10 @@ class LayoutTracker {
       if (layoutId !== this.layoutIds.get(state)) {
         this.layoutIds.set(state, layoutId);
         projection.willUpdate();
-        const takeOver = switchLayoutId(projection, layoutId as string | undefined);
+        const takeOver = switchLayoutId(
+          projection,
+          layoutId as string | undefined,
+        );
         takeOver && this.takeOvers.push(takeOver);
         didSnapshot = true;
         continue;

@@ -18,7 +18,10 @@ export default class Easing extends Component {
   toggle = () => (this.isRight = !this.isRight);
 
   <template>
-    <div class="stage-col" style="gap: 14px; align-items: stretch; width: 380px">
+    <div
+      class="stage-col"
+      style="gap: 14px; align-items: stretch; width: 380px"
+    >
       {{#each eases as |e|}}
         <div style="display: flex; align-items: center; gap: 12px">
           <code style="width: 150px; font-size: 12px">{{e.label}}</code>
@@ -29,7 +32,12 @@ export default class Easing extends Component {
           />
         </div>
       {{/each}}
-      <button type="button" class="btn primary" style="align-self: center" {{on "click" this.toggle}}>
+      <button
+        type="button"
+        class="btn primary"
+        style="align-self: center"
+        {{on "click" this.toggle}}
+      >
         Animate
       </button>
     </div>

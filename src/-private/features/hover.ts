@@ -3,12 +3,12 @@
  * Copyright (c) 2018 Framer B.V. Adapted for ember-motion.
  */
 import {
-    extractEventInfo,
-    Feature,
-    frame,
-    hover,
-    type VisualElement,
-} from "motion-dom"
+  extractEventInfo,
+  Feature,
+  frame,
+  hover,
+  type VisualElement,
+} from 'motion-dom';
 
 /**
  * Toggle `while{gesture}` and fire `on{gesture}{lifecycle}`, e.g.
@@ -16,39 +16,38 @@ import {
  * callback but leaves `while{gesture}` active.
  */
 export function handleGestureEvent(
-    node: VisualElement<Element>,
-    event: PointerEvent,
-    gesture: "Hover" | "Tap",
-    lifecycle: "Start" | "End" | "Cancel" | "",
-    isRepeat?: boolean
+  node: VisualElement<Element>,
+  event: PointerEvent,
+  gesture: 'Hover' | 'Tap',
+  lifecycle: 'Start' | 'End' | 'Cancel' | '',
+  isRepeat?: boolean,
 ) {
-    const { props } = node
-    const whileKey = ("while" + gesture) as "whileHover" | "whileTap"
+  const { props } = node;
+  const whileKey = ('while' + gesture) as 'whileHover' | 'whileTap';
 
-    if (!isRepeat && node.animationState && props[whileKey]) {
-        node.animationState.setActive(whileKey, lifecycle === "Start")
-    }
+  if (!isRepeat && node.animationState && props[whileKey]) {
+    node.animationState.setActive(whileKey, lifecycle === 'Start');
+  }
 
-    const callback = props[("on" + gesture + lifecycle) as "onHoverStart"] as
-        | ((event: PointerEvent, info: any) => void)
-        | undefined
-    if (callback) {
-        frame.postRender(() => callback(event, extractEventInfo(event)))
-    }
+  const callback = props[('on' + gesture + lifecycle) as 'onHoverStart'] as
+    ((event: PointerEvent, info: any) => void) | undefined;
+  if (callback) {
+    frame.postRender(() => callback(event, extractEventInfo(event)));
+  }
 }
 
 export class HoverGesture extends Feature<Element> {
-    mount() {
-        const { current } = this.node
-        if (!current) return
+  mount() {
+    const { current } = this.node;
+    if (!current) return;
 
-        this.unmount = hover(current, (_element, startEvent) => {
-            handleGestureEvent(this.node, startEvent, "Hover", "Start")
+    this.unmount = hover(current, (_element, startEvent) => {
+      handleGestureEvent(this.node, startEvent, 'Hover', 'Start');
 
-            return (endEvent) =>
-                handleGestureEvent(this.node, endEvent, "Hover", "End")
-        })
-    }
+      return (endEvent) =>
+        handleGestureEvent(this.node, endEvent, 'Hover', 'End');
+    });
+  }
 
-    unmount() {}
+  unmount() {}
 }

@@ -18,7 +18,11 @@ module('ported(vue) | directive | {{motion}} modifier', function (hooks) {
   setupRenderingTest(hooks);
 
   test('applies initial styles to element', async function (assert) {
-    await render(<template><div {{motion initial=(hash opacity=0.5 y=20)}} data-testid="box"></div></template>);
+    await render(
+      <template>
+        <div {{motion initial=(hash opacity=0.5 y=20)}} data-testid="box"></div>
+      </template>,
+    );
     const el = byTestId('box');
     assert.strictEqual(el.style.opacity, '0.5');
     assert.ok(el.style.transform.includes('translateY(20px)'));
@@ -28,7 +32,11 @@ module('ported(vue) | directive | {{motion}} modifier', function (hooks) {
     await render(
       <template>
         <div
-          {{motion initial=(hash opacity=0) animate=(hash opacity=1) transition=(hash duration=0.05)}}
+          {{motion
+            initial=(hash opacity=0)
+            animate=(hash opacity=1)
+            transition=(hash duration=0.05)
+          }}
           data-testid="box"
         ></div>
       </template>,
@@ -43,7 +51,10 @@ module('ported(vue) | directive | {{motion}} modifier', function (hooks) {
     const p = trackedObject({ x: 0 });
     await render(
       <template>
-        <div {{motion animate=(hash x=p.x) transition=(hash duration=0.05)}} data-testid="box"></div>
+        <div
+          {{motion animate=(hash x=p.x) transition=(hash duration=0.05)}}
+          data-testid="box"
+        ></div>
       </template>,
     );
     p.x = 100;
@@ -75,7 +86,12 @@ module('ported(vue) | directive | {{motion}} modifier', function (hooks) {
     await render(
       <template>
         <div
-          {{motion initial="hidden" animate="visible" variants=variants transition=(hash duration=0.05)}}
+          {{motion
+            initial="hidden"
+            animate="visible"
+            variants=variants
+            transition=(hash duration=0.05)
+          }}
           data-testid="box"
         ></div>
       </template>,
@@ -109,81 +125,106 @@ module('ported(vue) | directive | {{motion}} modifier', function (hooks) {
   });
 
   test('accepts whileHover', async function (assert) {
-    await render(<template><div {{motion whileHover=(hash scale=1.2)}} data-testid="box"></div></template>);
+    await render(
+      <template>
+        <div {{motion whileHover=(hash scale=1.2)}} data-testid="box"></div>
+      </template>,
+    );
     assert.dom('[data-testid="box"]').exists();
   });
 
   test("doesn't write motion args to the DOM", async function (assert) {
-    await render(<template><div {{motion initial=(hash opacity=0)}} data-testid="box"></div></template>);
+    await render(
+      <template>
+        <div {{motion initial=(hash opacity=0)}} data-testid="box"></div>
+      </template>,
+    );
     assert.dom('[data-testid="box"]').doesNotHaveAttribute('initial');
   });
 });
 
-module('ported(vue) | directive | presets with (modifier motion)', function (hooks) {
-  setupRenderingTest(hooks);
+module(
+  'ported(vue) | directive | presets with (modifier motion)',
+  function (hooks) {
+    setupRenderingTest(hooks);
 
-  test('applies preset defaults', async function (assert) {
-    await render(
-      <template>
-        {{#let
-          (modifier motion initial=(hash opacity=0) animate=(hash opacity=1) transition=(hash duration=0.05))
-          as |fadeIn|
-        }}
-          <div {{fadeIn}} data-testid="box"></div>
-        {{/let}}
-      </template>,
-    );
-    const el = byTestId('box');
-    assert.strictEqual(el.style.opacity, '0');
-    await wait(200);
-    assert.strictEqual(Number(getComputedStyle(el).opacity), 1);
-  });
-
-  test('args where it is used override preset defaults', async function (assert) {
-    await render(
-      <template>
-        {{#let (modifier motion initial=(hash opacity=0) animate=(hash opacity=1)) as |fadeIn|}}
-          <div {{fadeIn initial=(hash opacity=0.3)}} data-testid="box"></div>
-        {{/let}}
-      </template>,
-    );
-    assert.strictEqual(byTestId('box').style.opacity, '0.3');
-  });
-
-  test('preset with transform values', async function (assert) {
-    await render(
-      <template>
-        {{#let
-          (modifier
-            motion initial=(hash opacity=0 y=40) animate=(hash opacity=1 y=0) transition=(hash duration=0.05)
-          )
-          as |slideUp|
-        }}
-          <div {{slideUp}} data-testid="box"></div>
-        {{/let}}
-      </template>,
-    );
-    const el = byTestId('box');
-    assert.strictEqual(el.style.opacity, '0');
-    assert.ok(el.style.transform.includes('translateY(40px)'));
-    await wait(200);
-    assert.strictEqual(Number(getComputedStyle(el).opacity), 1);
-  });
-
-  test('cleans up on unmount', async function (assert) {
-    const p = trackedObject({ show: true });
-    await render(
-      <template>
-        {{#let (modifier motion initial=(hash opacity=0) animate=(hash opacity=1)) as |fadeIn|}}
-          {{#if p.show}}
+    test('applies preset defaults', async function (assert) {
+      await render(
+        <template>
+          {{#let
+            (modifier
+              motion
+              initial=(hash opacity=0)
+              animate=(hash opacity=1)
+              transition=(hash duration=0.05)
+            )
+            as |fadeIn|
+          }}
             <div {{fadeIn}} data-testid="box"></div>
-          {{/if}}
-        {{/let}}
-      </template>,
-    );
-    assert.dom('[data-testid="box"]').exists();
-    p.show = false;
-    await settled();
-    assert.dom('[data-testid="box"]').doesNotExist();
-  });
-});
+          {{/let}}
+        </template>,
+      );
+      const el = byTestId('box');
+      assert.strictEqual(el.style.opacity, '0');
+      await wait(200);
+      assert.strictEqual(Number(getComputedStyle(el).opacity), 1);
+    });
+
+    test('args where it is used override preset defaults', async function (assert) {
+      await render(
+        <template>
+          {{#let
+            (modifier motion initial=(hash opacity=0) animate=(hash opacity=1))
+            as |fadeIn|
+          }}
+            <div {{fadeIn initial=(hash opacity=0.3)}} data-testid="box"></div>
+          {{/let}}
+        </template>,
+      );
+      assert.strictEqual(byTestId('box').style.opacity, '0.3');
+    });
+
+    test('preset with transform values', async function (assert) {
+      await render(
+        <template>
+          {{#let
+            (modifier
+              motion
+              initial=(hash opacity=0 y=40)
+              animate=(hash opacity=1 y=0)
+              transition=(hash duration=0.05)
+            )
+            as |slideUp|
+          }}
+            <div {{slideUp}} data-testid="box"></div>
+          {{/let}}
+        </template>,
+      );
+      const el = byTestId('box');
+      assert.strictEqual(el.style.opacity, '0');
+      assert.ok(el.style.transform.includes('translateY(40px)'));
+      await wait(200);
+      assert.strictEqual(Number(getComputedStyle(el).opacity), 1);
+    });
+
+    test('cleans up on unmount', async function (assert) {
+      const p = trackedObject({ show: true });
+      await render(
+        <template>
+          {{#let
+            (modifier motion initial=(hash opacity=0) animate=(hash opacity=1))
+            as |fadeIn|
+          }}
+            {{#if p.show}}
+              <div {{fadeIn}} data-testid="box"></div>
+            {{/if}}
+          {{/let}}
+        </template>,
+      );
+      assert.dom('[data-testid="box"]').exists();
+      p.show = false;
+      await settled();
+      assert.dom('[data-testid="box"]').doesNotExist();
+    });
+  },
+);

@@ -12,7 +12,13 @@ const forever = Infinity;
           class="ball sm"
           @initial={{hash x=0 rotate=0}}
           @animate={{hash x=200 rotate=180}}
-          @transition={{hash duration=1 ease="easeInOut" repeat=forever repeatType=type repeatDelay=0.3}}
+          @transition={{hash
+            duration=1
+            ease="easeInOut"
+            repeat=forever
+            repeatType=type
+            repeatDelay=0.3
+          }}
           style="border-radius: 30%"
         />
       </div>

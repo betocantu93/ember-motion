@@ -25,14 +25,27 @@ const polar = (radius: (t: number) => number) =>
 
 const shapes = [
   { name: 'Circle', color: '#ffb224', d: polar(() => 70) },
-  { name: 'Flower', color: '#ff7a1a', d: polar((t) => 58 + 18 * Math.cos(6 * t)) },
-  { name: 'Star', color: '#ff5a1f', d: polar((t) => 50 + 30 * Math.abs(Math.cos(2.5 * t)) ** 3) },
+  {
+    name: 'Flower',
+    color: '#ff7a1a',
+    d: polar((t) => 58 + 18 * Math.cos(6 * t)),
+  },
+  {
+    name: 'Star',
+    color: '#ff5a1f',
+    d: polar((t) => 50 + 30 * Math.abs(Math.cos(2.5 * t)) ** 3),
+  },
   {
     name: 'Heart',
     color: '#ff2e63',
     d: trace((t) => [
       4.6 * 16 * Math.sin(t) ** 3,
-      -4.6 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) - 8,
+      -4.6 *
+        (13 * Math.cos(t) -
+          5 * Math.cos(2 * t) -
+          2 * Math.cos(3 * t) -
+          Math.cos(4 * t)) -
+        8,
     ]),
   },
   {
@@ -40,7 +53,11 @@ const shapes = [
     color: '#d81b72',
     d: polar((t) => 62 / (Math.cos(t) ** 8 + Math.sin(t) ** 8) ** (1 / 8)),
   },
-  { name: 'Blob', color: '#8b5cf6', d: polar((t) => 62 + 9 * Math.sin(3 * t + 1) + 7 * Math.cos(2 * t)) },
+  {
+    name: 'Blob',
+    color: '#8b5cf6',
+    d: polar((t) => 62 + 9 * Math.sin(3 * t + 1) + 7 * Math.cos(2 * t)),
+  },
 ];
 
 export default class Morph extends Component {
@@ -101,14 +118,48 @@ export default class Morph extends Component {
       </div>
     </div>
     <style>
-      .ex-morph { display: flex; flex-direction: column; align-items: center; gap: 18px; }
-      .ex-morph .shape { width: 220px; height: 220px; padding: 0; border: 0; background: none; cursor: pointer; }
-      .ex-morph .shape:focus-visible { outline: 2px solid var(--vp-c-brand-1); border-radius: 24px; }
+      .ex-morph {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+      .ex-morph .shape {
+        width: 220px;
+        height: 220px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .ex-morph .shape:focus-visible {
+        outline: 2px solid var(--vp-c-brand-1);
+        border-radius: 24px;
+      }
       /* The svg turns, so its corners would cover the pills: let clicks through. */
-      .ex-morph svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-      .ex-morph path { filter: drop-shadow(0 14px 18px rgba(255, 90, 31, 0.35)); }
-      .ex-morph .names { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-      .ex-morph .pill { cursor: pointer; height: 30px; padding: 0 13px; font: inherit; font-size: 12.5px; font-weight: 600; }
+      .ex-morph svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .ex-morph path {
+        filter: drop-shadow(0 14px 18px rgba(255, 90, 31, 0.35));
+      }
+      .ex-morph .names {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      .ex-morph .pill {
+        cursor: pointer;
+        height: 30px;
+        padding: 0 13px;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
     </style>
   </template>
 }

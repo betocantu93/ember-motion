@@ -6,8 +6,13 @@ export default class InView extends Component {
   scroller = createRef();
 
   <template>
-    <div {{this.scroller}} style="height: 260px; width: 320px; overflow-y: auto">
-      <p style="text-align: center; color: var(--vp-c-text-2); margin: 100px 0 320px">
+    <div
+      {{this.scroller}}
+      style="height: 260px; width: 320px; overflow-y: auto"
+    >
+      <p
+        style="text-align: center; color: var(--vp-c-text-2); margin: 100px 0 320px"
+      >
         Scroll down ↓
       </p>
       <div class="stage-col" style="padding-bottom: 80px">

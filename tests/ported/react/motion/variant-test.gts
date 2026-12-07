@@ -117,7 +117,11 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
     const onComplete = () => resolve(x.get());
     await render(
       <template>
-        <motion.div @animate="visible" @variants={{variants}} @onAnimationComplete={{onComplete}}>
+        <motion.div
+          @animate="visible"
+          @variants={{variants}}
+          @onAnimationComplete={{onComplete}}
+        >
           <motion.div @variants={{childVariants}} @style={{hash x=x}} />
         </motion.div>
       </template>,
@@ -147,7 +151,15 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
     const variants: Variants = {
       visible: { background: '#f00', transitionEnd: { display: 'none' } },
     };
-    await render(<template><motion.div data-testid="el" @variants={{variants}} @initial="visible" /></template>);
+    await render(
+      <template>
+        <motion.div
+          data-testid="el"
+          @variants={{variants}}
+          @initial="visible"
+        />
+      </template>,
+    );
     assert.strictEqual(byTestId('el').style.display, 'none');
   });
 
@@ -177,7 +189,10 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
   test('accepts custom transition', async function (assert) {
     const variants: Variants = {
       hidden: { background: '#00f' },
-      visible: { background: '#f00', transition: { from: '#555', ease: () => 0.5 } },
+      visible: {
+        background: '#f00',
+        transition: { from: '#555', ease: () => 0.5 },
+      },
     };
     const background = motionValue('#00f');
     const { promise, resolve } = deferred<string>();
@@ -224,7 +239,10 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
 
   test('delay propagates throughout children', async function (assert) {
     const opacity = motionValue(0);
-    const variants: Variants = { visible: { opacity: 1 }, hidden: { opacity: 0 } };
+    const variants: Variants = {
+      visible: { opacity: 1 },
+      hidden: { opacity: 0 },
+    };
     await render(
       <template>
         <motion.div
@@ -234,7 +252,10 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
           @transition={{hash type=false delayChildren=1}}
         >
           <motion.div @variants={{variants}} @transition={{hash type=false}}>
-            <motion.div @variants={{variants}} @style={{hash opacity=opacity}} />
+            <motion.div
+              @variants={{variants}}
+              @style={{hash opacity=opacity}}
+            />
           </motion.div>
         </motion.div>
       </template>,
@@ -297,15 +318,26 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
   test('when: beforeChildren works correctly', async function (assert) {
     const opacity = motionValue(0.1);
     const variants: Variants = {
-      visible: { opacity: 1, transition: { duration: 1, when: 'beforeChildren' } },
+      visible: {
+        opacity: 1,
+        transition: { duration: 1, when: 'beforeChildren' },
+      },
     };
     // jsdom has no computed opacity, so the parent animates from 0 there.
     // In a browser it reads 1, so it's given a start for `when` to wait on.
     await render(
       <template>
-        <motion.div @variants={{variants}} @initial="hidden" @animate="visible" @style={{hash opacity=0}}>
+        <motion.div
+          @variants={{variants}}
+          @initial="hidden"
+          @animate="visible"
+          @style={{hash opacity=0}}
+        >
           <motion.div>
-            <motion.div @variants={{variants}} @style={{hash opacity=opacity}} />
+            <motion.div
+              @variants={{variants}}
+              @style={{hash opacity=opacity}}
+            />
           </motion.div>
         </motion.div>
       </template>,
@@ -323,7 +355,8 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
     };
     MotionGlobalConfig.useManualTiming = true;
     const atComplete: number[][] = [];
-    const recordComplete = () => atComplete.push([parentOpacity.get(), childOpacity.get()]);
+    const recordComplete = () =>
+      atComplete.push([parentOpacity.get(), childOpacity.get()]);
     const p = trackedObject<any>({ animate: 'hidden', onComplete: undefined });
 
     await render(
@@ -417,7 +450,10 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
       <template>
         <motion.div @initial={{false}} @animate="visible">
           <motion.div>
-            <motion.div @variants={{variants}} @style={{hash opacity=opacity}} />
+            <motion.div
+              @variants={{variants}}
+              @style={{hash opacity=opacity}}
+            />
           </motion.div>
         </motion.div>
       </template>,
@@ -442,8 +478,14 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
     const childOpacity = motionValue(0.1);
     const p = trackedObject({ isOpen: false });
     const label = () => (p.isOpen ? 'visible' : 'hidden');
-    const parentVariants = { visible: { opacity: 0.3 }, hidden: { opacity: 0.4 } };
-    const childVariants = { visible: { opacity: 0.5 }, hidden: { opacity: 0.6 } };
+    const parentVariants = {
+      visible: { opacity: 0.3 },
+      hidden: { opacity: 0.4 },
+    };
+    const childVariants = {
+      visible: { opacity: 0.5 },
+      hidden: { opacity: 0.6 },
+    };
     await render(
       <template>
         <motion.div
@@ -474,13 +516,21 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
   });
 
   const staggerCases = [
-    ['delayChildren: stagger()', { delayChildren: stagger(0.15) }, { duration: 0.1 }],
+    [
+      'delayChildren: stagger()',
+      { delayChildren: stagger(0.15) },
+      { duration: 0.1 },
+    ],
     [
       'delayChildren: stagger() with value-specific transitions',
       { delayChildren: stagger(0.15) },
       { opacity: { duration: 0.1 } },
     ],
-    ['staggerChildren (deprecated)', { staggerChildren: 0.15 }, { duration: 0.1 }],
+    [
+      'staggerChildren (deprecated)',
+      { staggerChildren: 0.15 },
+      { duration: 0.1 },
+    ],
     [
       'staggerChildren (deprecated) with value-specific transitions',
       { staggerChildren: 0.15 },
@@ -508,7 +558,11 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
       };
       await render(
         <template>
-          <motion.div @variants={{parentVariants}} @initial="hidden" @animate="visible">
+          <motion.div
+            @variants={{parentVariants}}
+            @initial="hidden"
+            @animate="visible"
+          >
             <motion.div @variants={{childVariants}} @style={{hash opacity=a}} />
             <motion.div @variants={{childVariants}} @style={{hash opacity=b}} />
           </motion.div>
@@ -539,7 +593,9 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
       return isEquidistant;
     };
     const parentVariants: Variants = {
-      visible: { transition: { staggerChildren: staggerDuration, staggerDirection: -1 } },
+      visible: {
+        transition: { staggerChildren: staggerDuration, staggerDirection: -1 },
+      },
     };
     const variants: Variants = {
       hidden: { opacity: 0 },
@@ -562,12 +618,28 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
         >
           <motion.div>
             <motion.div />
-            <motion.div @variants={{variants}} @onUpdate={{u0}} @style={{hash willChange="auto"}} />
-            <motion.div @variants={{variants}} @onUpdate={{u1}} @style={{hash willChange="auto"}} />
+            <motion.div
+              @variants={{variants}}
+              @onUpdate={{u0}}
+              @style={{hash willChange="auto"}}
+            />
+            <motion.div
+              @variants={{variants}}
+              @onUpdate={{u1}}
+              @style={{hash willChange="auto"}}
+            />
           </motion.div>
           <motion.div>
-            <motion.div @variants={{variants}} @onUpdate={{u2}} @style={{hash willChange="auto"}} />
-            <motion.div @variants={{variants}} @onUpdate={{u3}} @style={{hash willChange="auto"}} />
+            <motion.div
+              @variants={{variants}}
+              @onUpdate={{u2}}
+              @style={{hash willChange="auto"}}
+            />
+            <motion.div
+              @variants={{variants}}
+              @onUpdate={{u3}}
+              @style={{hash willChange="auto"}}
+            />
           </motion.div>
         </motion.div>
       </template>,
@@ -735,8 +807,10 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
     const outputA: number[] = [];
     const outputB: number[] = [];
     const p = trackedObject({ activeVariants: ['foo'] });
-    const onUpdateA = ({ opacity }: { opacity: number }) => outputA.push(opacity);
-    const onUpdateB = ({ opacity }: { opacity: number }) => outputB.push(opacity);
+    const onUpdateA = ({ opacity }: { opacity: number }) =>
+      outputA.push(opacity);
+    const onUpdateB = ({ opacity }: { opacity: number }) =>
+      outputB.push(opacity);
     await render(
       <template>
         <motion.div
@@ -794,11 +868,18 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
     // The child's args never change, so like React.memo it doesn't re-render
     const p = trackedObject({ isVisible: false });
     const label = () => (p.isVisible ? 'visible' : 'hidden');
-    const childVariants = { visible: { x: 100, opacity: 1 }, hidden: { opacity: 0 } };
+    const childVariants = {
+      visible: { x: 100, opacity: 1 },
+      hidden: { opacity: 0 },
+    };
     await render(
       <template>
         <motion.div @initial={{hash x=0}} @animate={{(label)}}>
-          <motion.div data-testid="child" @variants={{childVariants}} @transition={{hash type=false}} />
+          <motion.div
+            data-testid="child"
+            @variants={{childVariants}}
+            @transition={{hash type=false}}
+          />
         </motion.div>
       </template>,
     );
@@ -817,7 +898,8 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
 
   test("Protected keys don't persist after setActive fires", async function (assert) {
     const s = trackedObject({ isHover: false, isPressed: false, variant: 'a' });
-    const variants = () => (s.isHover ? [s.variant, `${s.variant}-hover`] : [s.variant]);
+    const variants = () =>
+      s.isHover ? [s.variant, `${s.variant}-hover`] : [s.variant];
     const hoverStart = () => (s.isHover = true);
     const hoverEnd = () => (s.isHover = false);
     const tapStart = () => (s.isPressed = true);
@@ -845,12 +927,20 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
             <motion.div
               data-testid="variant-trigger"
               @onTap={{setB}}
-              @style={{hash width=300 height=300 backgroundColor="rgb(255,255,0)"}}
+              @style={{hash
+                width=300
+                height=300
+                backgroundColor="rgb(255,255,0)"
+              }}
               @variants={{triggerVariants}}
             >
               <motion.div
                 data-testid="inner"
-                @style={{hash width=100 height=100 backgroundColor="rgb(255,255,0)"}}
+                @style={{hash
+                  width=100
+                  height=100
+                  backgroundColor="rgb(255,255,0)"
+                }}
                 @variants={{innerVariants}}
               />
             </motion.div>
@@ -892,7 +982,10 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
     await render(
       <template>
         <motion.div @animate="visible" @variants={{variants}}>
-          <motion.div @variants={{childVariants}} @onAnimationStart={{resolve}} />
+          <motion.div
+            @variants={{childVariants}}
+            @onAnimationStart={{resolve}}
+          />
         </motion.div>
       </template>,
     );
@@ -912,7 +1005,10 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
     await render(
       <template>
         <motion.div @animate="visible" @variants={{variants}}>
-          <motion.div @variants={{childVariants}} @onAnimationComplete={{resolve}} />
+          <motion.div
+            @variants={{childVariants}}
+            @onAnimationComplete={{resolve}}
+          />
         </motion.div>
       </template>,
     );
@@ -946,7 +1042,11 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
     // https://github.com/motiondivision/motion/issues/1668
     const p = trackedObject({ variant: 'off' });
     const variants = {
-      on: { opacity: 1, transition: { type: false }, transitionEnd: { display: 'flex' } },
+      on: {
+        opacity: 1,
+        transition: { type: false },
+        transitionEnd: { display: 'flex' },
+      },
       off: { opacity: 0.5, display: 'none', transition: { type: false } },
     };
     await render(
@@ -987,7 +1087,12 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
       <template>
         <motion.div @animate="enter" @variants={{variants}}>
           {{#each p.items key="@identity" as |item|}}
-            <motion.div id={{item}} class="item" @variants={{childVariants}} @initial={{hash opacity=0}} />
+            <motion.div
+              id={{item}}
+              class="item"
+              @variants={{childVariants}}
+              @initial={{hash opacity=0}}
+            />
           {{/each}}
         </motion.div>
       </template>,
@@ -1003,102 +1108,130 @@ module('ported(react) | motion | animate prop as variant', function (hooks) {
       parseFloat(getComputedStyle(el).opacity),
     );
     // All opacities should be unique
-    assert.strictEqual(new Set(opacities).size, opacities.length, JSON.stringify(opacities));
+    assert.strictEqual(
+      new Set(opacities).size,
+      opacities.length,
+      JSON.stringify(opacities),
+    );
   });
 });
 
-module('ported(react) | motion | Variant propagation to later-mounted children', function (hooks) {
-  setupRenderingTest(hooks);
+module(
+  'ported(react) | motion | Variant propagation to later-mounted children',
+  function (hooks) {
+    setupRenderingTest(hooks);
 
-  // framer-motion mounts these children with a Suspense boundary; in Ember
-  // the closest equivalent is a child rendered later with `{{#if}}`.
-  test('child mounted later should animate from initial variant when parent is already animating', async function (assert) {
-    const childOpacity = motionValue(0);
-    const onAnimationStart = spy();
-    const p = trackedObject({ showChild: false });
-    const variants = {
-      hidden: { opacity: 0 },
-      visible: { opacity: 1, transition: { type: false } },
-    };
-    await render(
-      <template>
-        <motion.div @initial="hidden" @animate="visible" @variants={{variants}}>
-          {{#if p.showChild}}
-            <motion.div
-              @variants={{variants}}
-              @style={{hash opacity=childOpacity}}
-              @onAnimationStart={{onAnimationStart}}
-            />
-          {{/if}}
-        </motion.div>
-      </template>,
-    );
-    await nextFrame();
-    p.showChild = true;
-    await settled();
-    await nextFrame();
-    await nextFrame();
-    assert.ok(onAnimationStart.calls.length > 0);
-    assert.strictEqual(childOpacity.get(), 1);
-  });
+    // framer-motion mounts these children with a Suspense boundary; in Ember
+    // the closest equivalent is a child rendered later with `{{#if}}`.
+    test('child mounted later should animate from initial variant when parent is already animating', async function (assert) {
+      const childOpacity = motionValue(0);
+      const onAnimationStart = spy();
+      const p = trackedObject({ showChild: false });
+      const variants = {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1, transition: { type: false } },
+      };
+      await render(
+        <template>
+          <motion.div
+            @initial="hidden"
+            @animate="visible"
+            @variants={{variants}}
+          >
+            {{#if p.showChild}}
+              <motion.div
+                @variants={{variants}}
+                @style={{hash opacity=childOpacity}}
+                @onAnimationStart={{onAnimationStart}}
+              />
+            {{/if}}
+          </motion.div>
+        </template>,
+      );
+      await nextFrame();
+      p.showChild = true;
+      await settled();
+      await nextFrame();
+      await nextFrame();
+      assert.ok(onAnimationStart.calls.length > 0);
+      assert.strictEqual(childOpacity.get(), 1);
+    });
 
-  test('child mounted later should not skip directly to animate variant values', async function (assert) {
-    const childOpacity = motionValue(1);
-    const p = trackedObject({ showChild: false });
-    const variants = {
-      hidden: { opacity: 0 },
-      visible: { opacity: 1, transition: { duration: 10 } },
-    };
-    await render(
-      <template>
-        <motion.div @initial="hidden" @animate="visible" @variants={{variants}}>
-          {{#if p.showChild}}
-            <motion.div @variants={{variants}} @style={{hash opacity=childOpacity}} />
-          {{/if}}
-        </motion.div>
-      </template>,
-    );
-    await nextFrame();
-    p.showChild = true;
-    await settled();
-    await nextFrame();
-    // One frame into a 10-second animation: near 0, not 1
-    assert.ok(childOpacity.get() < 0.5, String(childOpacity.get()));
-  });
+    test('child mounted later should not skip directly to animate variant values', async function (assert) {
+      const childOpacity = motionValue(1);
+      const p = trackedObject({ showChild: false });
+      const variants = {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1, transition: { duration: 10 } },
+      };
+      await render(
+        <template>
+          <motion.div
+            @initial="hidden"
+            @animate="visible"
+            @variants={{variants}}
+          >
+            {{#if p.showChild}}
+              <motion.div
+                @variants={{variants}}
+                @style={{hash opacity=childOpacity}}
+              />
+            {{/if}}
+          </motion.div>
+        </template>,
+      );
+      await nextFrame();
+      p.showChild = true;
+      await settled();
+      await nextFrame();
+      // One frame into a 10-second animation: near 0, not 1
+      assert.ok(childOpacity.get() < 0.5, String(childOpacity.get()));
+    });
 
-  test('child mounted later should re-animate after animationState reset', async function (assert) {
-    const childOpacity = motionValue(0);
-    const p = trackedObject({ showChild: false });
-    const variants = {
-      hidden: { opacity: 0 },
-      visible: { opacity: 1, transition: { type: false } },
-    };
-    await render(
-      <template>
-        <motion.div @initial="hidden" @animate="visible" @variants={{variants}}>
-          {{#if p.showChild}}
-            <motion.div id="reset-test-child" @variants={{variants}} @style={{hash opacity=childOpacity}} />
-          {{/if}}
-        </motion.div>
-      </template>,
-    );
-    await nextFrame();
-    p.showChild = true;
-    await settled();
-    await nextFrame();
-    await nextFrame();
-    assert.strictEqual(childOpacity.get(), 1);
+    test('child mounted later should re-animate after animationState reset', async function (assert) {
+      const childOpacity = motionValue(0);
+      const p = trackedObject({ showChild: false });
+      const variants = {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1, transition: { type: false } },
+      };
+      await render(
+        <template>
+          <motion.div
+            @initial="hidden"
+            @animate="visible"
+            @variants={{variants}}
+          >
+            {{#if p.showChild}}
+              <motion.div
+                id="reset-test-child"
+                @variants={{variants}}
+                @style={{hash opacity=childOpacity}}
+              />
+            {{/if}}
+          </motion.div>
+        </template>,
+      );
+      await nextFrame();
+      p.showChild = true;
+      await settled();
+      await nextFrame();
+      await nextFrame();
+      assert.strictEqual(childOpacity.get(), 1);
 
-    const ve = visualElementStore.get(document.querySelector('#reset-test-child')!);
-    assert.ok(ve?.animationState);
-    ve!.animationState!.reset();
-    childOpacity.set(0);
-    ve!.animationState!.animateChanges();
-    await nextFrame();
-    await nextFrame();
-    assert.strictEqual(childOpacity.get(), 1);
-  });
-});
+      const ve = visualElementStore.get(
+        document.querySelector('#reset-test-child')!,
+      );
+      assert.ok(ve?.animationState);
+      ve!.animationState!.reset();
+      childOpacity.set(0);
+      ve!.animationState!.animateChanges();
+      await nextFrame();
+      await nextFrame();
+      assert.strictEqual(childOpacity.get(), 1);
+    });
+  },
+);
 
 module('ported(react) | motion | inherit={false}', function (hooks) {
   setupRenderingTest(hooks);
