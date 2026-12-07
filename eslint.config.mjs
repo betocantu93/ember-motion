@@ -34,7 +34,20 @@ const tsParserOptions = {
 };
 
 export default defineConfig([
-  globalIgnores(['dist/', 'dist-*/', 'declarations/', 'coverage/', '!**/.*']),
+  globalIgnores([
+    'dist/',
+    'dist-*/',
+    'declarations/',
+    'coverage/',
+    '!**/.*',
+    // Agent worktrees, docs build output and caches.
+    '.claude/',
+    'docs/.vitepress/cache/',
+    'docs/.vitepress/dist/',
+    'docs/public/demos/',
+    'docs/node_modules/',
+    'docs/demos/.only-*',
+  ]),
   js.configs.recommended,
   prettier,
   ember.configs.base,
@@ -127,5 +140,49 @@ export default defineConfig([
         ...globals.node,
       },
     },
+  },
+  /**
+   * Docs demos and the VitePress theme aren't covered by a tsconfig, so lint
+   * them without type information.
+   */
+  {
+    files: ['docs/**/*.{ts,gts}'],
+    extends: [ts.configs.disableTypeChecked],
+    languageOptions: {
+      parserOptions: { projectService: false, project: null },
+    },
+  },
+  {
+    files: ['docs/demos/**/*'],
+    rules: {
+      // Demos are self-contained teaching examples: small inline styles
+      // keep each one readable in a single file.
+      'ember/template-no-inline-styles': 'off',
+    },
+  },
+  /**
+   * Tests ported from framer-motion and motion-v keep their upstream shape:
+   * they lay out fixtures with inline styles, drive the run loop and pass
+   * handlers straight to elements.
+   */
+  {
+    files: ['tests/ported/**/*'],
+    rules: {
+      'ember/template-no-inline-styles': 'off',
+      'ember/no-runloop': 'off',
+      'ember/template-no-passed-in-event-handlers': 'off',
+      '@typescript-eslint/no-this-alias': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
+    // Code passed to page.evaluate() runs in the browser.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.browser } },
   },
 ]);
