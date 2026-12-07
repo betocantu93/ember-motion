@@ -6,9 +6,11 @@
  *   node scripts/check-demos.mjs [--out dir] [--shots dir] [--filter prefix] [--wait ms]
  *     [--interact file.mjs]  (exports async (page, name) => {}; throw to fail)
  *     [--no-build x]
+ *     [--only folder]  (bundle just docs/demos/<folder>; use with --out so
+ *                       parallel runs don't overwrite each other)
  */
 import { createServer } from 'node:http';
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { join, extname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -24,10 +26,28 @@ const out = resolve(args.out ?? join(root, 'docs/public/demos'));
 const wait = Number(args.wait ?? 1200);
 
 if (args['no-build'] === undefined) {
-  execFileSync('npx', ['vite', 'build', '--config', 'vite.demos.config.mjs', '--outDir', out, '--logLevel', 'error'], {
-    cwd: root,
-    stdio: 'inherit',
-  });
+  let entry;
+  if (args.only) {
+    const folder = args.only.replace(/^\/+|\/+$/g, '');
+    if (!/^[\w/-]+$/.test(folder)) throw new Error(`--only: bad folder ${folder}`);
+    entry = join(root, 'docs/demos', `.only-${folder.replaceAll('/', '--')}.ts`);
+    await writeFile(
+      entry,
+      `import { registry } from './registry.ts';\n` +
+        `export const { names, mount } = registry(\n` +
+        `  import.meta.glob('./${folder}/**/*.gts', { eager: true }),\n` +
+        `);\n`,
+    );
+  }
+  try {
+    execFileSync('npx', ['vite', 'build', '--config', 'vite.demos.config.mjs', '--outDir', out, '--logLevel', 'error'], {
+      cwd: root,
+      stdio: 'inherit',
+      env: entry ? { ...process.env, DEMOS_ENTRY: entry } : process.env,
+    });
+  } finally {
+    if (entry) await rm(entry, { force: true });
+  }
 }
 
 const theme = join(root, 'docs/.vitepress/theme');
