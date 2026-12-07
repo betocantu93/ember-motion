@@ -94,14 +94,7 @@ export class PresenceChild {
     for (const done of this.exits.values()) if (!done) return;
 
     for (const state of this.states) {
-      const projection = state.projection;
-      if (
-        state.props.layoutId !== undefined &&
-        projection?.currentAnimation &&
-        (projection.currentAnimation as { state?: string }).state !== 'finished'
-      ) {
-        return;
-      }
+      if (state.props.layoutId !== undefined && isLayoutHandoffPending(state.projection)) return;
     }
 
     this.isComplete = true;
@@ -354,3 +347,24 @@ export class Presence {
     this.exiting.clear();
   }
 }
+
+type ProjectionLike = {
+  currentAnimation?: { state?: string };
+  getStack?(): { lead?: { currentAnimation?: unknown } } | undefined;
+};
+
+/**
+ * An exiting `layoutId` element stays until the element that took over its
+ * id has finished animating from it. motion-dom points the exiting node's
+ * `currentAnimation` at the new lead's animation, but if that lead is itself
+ * replaced mid-flight, the animation is stopped and never cleared. Only wait
+ * while the animation is still the stack lead's.
+ */
+function isLayoutHandoffPending(projection: unknown) {
+  const node = projection as ProjectionLike | undefined;
+  const animation = node?.currentAnimation;
+  if (!animation || animation.state === 'finished') return false;
+  const lead = node!.getStack?.()?.lead;
+  return !lead || lead === node || lead.currentAnimation === animation;
+}
+
