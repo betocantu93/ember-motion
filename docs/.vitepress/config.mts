@@ -1,21 +1,26 @@
 import { defineConfig } from 'vitepress';
 import { sidebar, examplesSidebar } from './sidebar';
 
+const base = process.env.DOCS_BASE ?? '/';
+
 export default defineConfig({
   title: 'ember-motion',
   description:
     'Production-grade animations for Ember. Declarative components, gestures, layout and scroll animations, powered by the Motion engine.',
   lang: 'en-US',
-  // DOCS_BASE builds a copy for hosting under an unknown sub-path (see
-  // scripts/relative-docs.mjs); that copy keeps `.html` links so reloads work
-  // on static hosts without rewrites.
-  base: process.env.DOCS_BASE ?? '/',
-  cleanUrls: !process.env.DOCS_BASE,
+  // DOCS_BASE serves the site under a sub-path (GitHub Pages: /ember-motion/). DOCS_PORTABLE builds a copy for a host
+  // whose path isn't known in advance (see scripts/relative-docs.mjs): it keeps `.html` links, so a reload works on
+  // static hosts without rewrites.
+  base,
+  cleanUrls: !process.env.DOCS_PORTABLE,
   appearance: true,
   lastUpdated: false,
 
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    [
+      'link',
+      { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` },
+    ],
     ['meta', { name: 'theme-color', content: '#ff5a1f' }],
   ],
 

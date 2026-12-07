@@ -44,6 +44,7 @@ export default defineConfig([
     '.claude/',
     'docs/.vitepress/cache/',
     'docs/.vitepress/dist/',
+    'docs/.vitepress/dist-portable/',
     'docs/public/demos/',
     'docs/node_modules/',
     'docs/demos/.only-*',
