@@ -1,6 +1,6 @@
 {
   "name": "ember-motion",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Motion for Ember: production-grade animations with components, modifiers, gestures, layout and scroll animations, powered by the Motion engine.",
   "keywords": [
     "ember-addon",
