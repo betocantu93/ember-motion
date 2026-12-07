@@ -3,8 +3,6 @@
 // queue, and the fills fade in once the outlines are down.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { array } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion } from 'ember-motion';
 
 // pathSpacing: 2 leaves a gap after the dash that is longer than the path, so

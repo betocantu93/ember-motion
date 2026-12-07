@@ -3,8 +3,7 @@
 // other. AnimatePresence keeps the panel around long enough to morph back.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { concat, fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
+import { concat } from '@ember/helper';
 import { motion, AnimatePresence } from 'ember-motion';
 
 interface Cabin {

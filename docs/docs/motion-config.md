@@ -18,7 +18,6 @@ description: Set a default transition, reduced motion behaviour, a CSP nonce and
 Import `MotionConfig` and wrap part of your app (or all of it, in your application template):
 
 ```gjs
-import { hash } from '@ember/helper';
 import { MotionConfig } from 'ember-motion';
 
 <template>

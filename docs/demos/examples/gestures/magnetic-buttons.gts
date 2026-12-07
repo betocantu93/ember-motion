@@ -3,8 +3,6 @@
 // pointer. The label moves a bit further for parallax. Leaving sets the
 // springs back to 0, and the low damping gives the wobble.
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, useSpring, useTransform } from 'ember-motion';
 
 const wobbly = { stiffness: 190, damping: 9, mass: 0.5 };

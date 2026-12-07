@@ -28,7 +28,6 @@ Call `useMotionTemplate` as a tag on a template literal, usually in a class fiel
 
 ```gjs
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, useMotionValue, useMotionTemplate } from 'ember-motion';
 
 export default class Spotlight extends Component {

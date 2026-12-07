@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, useMotionValue, useTransform } from 'ember-motion';
 
 export default class DragTransform extends Component {

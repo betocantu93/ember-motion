@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, createRef } from 'ember-motion';
 
 const items = ['Amber', 'Ember', 'Flame', 'Spark', 'Glow'];

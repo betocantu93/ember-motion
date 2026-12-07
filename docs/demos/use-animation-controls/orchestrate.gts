@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import { motion, useAnimationControls } from 'ember-motion';
 
 const items = [0, 1, 2, 3, 4];

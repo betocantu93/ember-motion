@@ -3,8 +3,6 @@
 // Swipe a toast sideways (or hit ×) and AnimatePresence throws it off-stage.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, AnimatePresence } from 'ember-motion';
 
 interface Toast {

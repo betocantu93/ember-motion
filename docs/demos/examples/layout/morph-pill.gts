@@ -3,8 +3,6 @@
 // old content out of the flow, and the two cross-fade inside.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { array, fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   AnimatePresence,

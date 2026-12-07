@@ -1,6 +1,4 @@
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, useCycle } from 'ember-motion';
 
 export default class Cycle extends Component {

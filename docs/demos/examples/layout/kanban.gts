@@ -4,8 +4,7 @@
 // column, or use its arrows.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { concat, fn, get, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
+import { concat, get } from '@ember/helper';
 import { motion } from 'ember-motion';
 
 const columns = ['todo', 'doing', 'done'] as const;

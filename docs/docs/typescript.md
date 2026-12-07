@@ -13,7 +13,6 @@ There's nothing to install beyond ember-motion itself. In a `.gts` file, import 
 
 ```gts
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 
 export default class Badge extends Component {

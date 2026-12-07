@@ -2,8 +2,6 @@
 // value; each planet derives x, y, scale and zIndex from it with useTransform.
 // Hovering springs the speed towards zero, so time eases to a crawl and back.
 import Component from '@glimmer/component';
-import { array, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   useAnimationFrame,

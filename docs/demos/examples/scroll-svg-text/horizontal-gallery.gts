@@ -2,7 +2,6 @@
 // position: sticky while a tall track scrolls behind it; its x is the scroll
 // progress times the distance the strip overflows. Scroll velocity adds a lean.
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import {
   motion,
   MotionText,

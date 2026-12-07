@@ -1,4 +1,3 @@
-import { hash } from '@ember/helper';
 import { motion, Motion } from 'ember-motion';
 
 <template>

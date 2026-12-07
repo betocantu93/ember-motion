@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, createRef, useInView } from 'ember-motion';
 
 export default class Indicator extends Component {

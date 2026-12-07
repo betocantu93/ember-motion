@@ -2,7 +2,6 @@
 // frame (useAnimationFrame) and wraps it, so it loops forever. Scroll velocity,
 // smoothed by a spring, speeds the rows up, reverses them and makes them lean.
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import type { MotionValue } from 'ember-motion';
 import {
   motion,

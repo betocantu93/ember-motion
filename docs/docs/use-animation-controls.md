@@ -33,7 +33,6 @@ Create the controls with the component as owner, then pass them to `@animate` on
 
 ```gjs
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import { motion, useAnimationControls } from 'ember-motion';
 
 export default class LoginForm extends Component {

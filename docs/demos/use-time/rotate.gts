@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, useTime, useTransform } from 'ember-motion';
 
 export default class Rotate extends Component {

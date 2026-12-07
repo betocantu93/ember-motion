@@ -3,8 +3,6 @@
 // smooths the result. No re-renders happen while the pointer moves.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   animate,

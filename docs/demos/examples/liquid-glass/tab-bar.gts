@@ -4,8 +4,6 @@
 // Scrolling the feed down shrinks the bar with a layout animation.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { array, fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   AnimatePresence,

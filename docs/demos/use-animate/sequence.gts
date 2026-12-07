@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import { useAnimate, stagger } from 'ember-motion';
 
 export default class Sequence extends Component {

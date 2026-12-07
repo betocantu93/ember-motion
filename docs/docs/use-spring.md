@@ -44,7 +44,6 @@ Pass a motion value and the spring follows it. This is the easiest way to add ph
 
 ```gjs
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, useScroll, useSpring } from 'ember-motion';
 
 export default class SmoothProgress extends Component {

@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, MotionText, useScroll, useTransform } from 'ember-motion';
 
 export default class PageProgress extends Component {

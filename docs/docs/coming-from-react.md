@@ -32,7 +32,6 @@ import { motion, AnimatePresence } from 'motion/react';
 
 ```gjs
 // ember-motion
-import { hash } from '@ember/helper';
 import { motion, AnimatePresence } from 'ember-motion';
 
 const done = () => console.log('done');
@@ -133,7 +132,7 @@ The vanilla JavaScript API (`animate`, `scroll`, `inView`, `hover`, `press`, `st
 
 ### Args are template values
 
-React props are JavaScript objects. In templates, build them with `hash` and `array` from `@ember/helper`:
+React props are JavaScript objects. In templates, build them with the `hash` and `array` keywords:
 
 ```jsx
 animate={{ x: [0, 100, 0], transition: { duration: 2 } }}

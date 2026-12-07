@@ -29,7 +29,6 @@ animate = this.animation[1];
 
 ```gjs
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import { useAnimate } from 'ember-motion';
 
 export default class Celebrate extends Component {

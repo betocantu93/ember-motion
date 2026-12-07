@@ -3,8 +3,6 @@
 // panel slides in from the side you're heading to, via `@custom`.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { array, fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, AnimatePresence } from 'ember-motion';
 
 interface Tab {

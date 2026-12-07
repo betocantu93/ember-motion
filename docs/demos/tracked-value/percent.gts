@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, createRef, useScroll, trackedValue } from 'ember-motion';
 
 const chapters = Array.from({ length: 12 }, (_, i) => i + 1);

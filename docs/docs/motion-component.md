@@ -18,7 +18,6 @@ description: Reference for ember-motion's motion components, <motion.div> and ev
 Import `motion` and use any element as a property of it:
 
 ```gjs
-import { hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 
 <template>

@@ -28,7 +28,6 @@ Animation in Ember has usually meant CSS transitions, hand-rolled `requestAnimat
 Make any element animatable with a `motion` component, like `<motion.div>` or `<motion.li>`:
 
 ```gjs
-import { hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 
 <template>

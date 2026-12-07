@@ -3,8 +3,6 @@
 // and loose springs let it wobble back to solid when you let go.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   animate,

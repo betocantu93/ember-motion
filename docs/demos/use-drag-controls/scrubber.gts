@@ -1,6 +1,4 @@
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, createRef, useDragControls } from 'ember-motion';
 
 export default class Scrubber extends Component {

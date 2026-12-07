@@ -1,7 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { array, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, AnimatePresence, wrap } from 'ember-motion';
 
 const colors = ['#ff5a1f', '#ffb224', '#ff2e63', '#8b5cf6'];

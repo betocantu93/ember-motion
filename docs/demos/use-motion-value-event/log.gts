@@ -1,8 +1,6 @@
 import Component from '@glimmer/component';
 import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   animate,

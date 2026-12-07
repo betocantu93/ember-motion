@@ -2,7 +2,6 @@
 // layer maps scrollYProgress to its own distance with useTransform, so near
 // hills travel further than far ones. The progress bar follows through a spring.
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import {
   motion,
   MotionText,

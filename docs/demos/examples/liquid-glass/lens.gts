@@ -2,8 +2,6 @@
 // shift) that an SVG filter uses to bend the backdrop: `backdrop-filter:
 // url(#…)`. Drag velocity stretches the glass and deepens the refraction.
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   MotionConfig,

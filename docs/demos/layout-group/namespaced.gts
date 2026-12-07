@@ -1,10 +1,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { array, fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, LayoutGroup } from 'ember-motion';
-
-const eq = (a: unknown, b: unknown) => a === b;
 
 class Tabs extends Component<{ Args: { tabs: string[] } }> {
   @tracked picked?: string;

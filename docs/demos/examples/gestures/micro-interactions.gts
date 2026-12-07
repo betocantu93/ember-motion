@@ -3,8 +3,6 @@
 // and liking fires a burst of sparks with animate() and stagger().
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, stagger, useAnimate } from 'ember-motion';
 
 const snappy = { type: 'spring', stiffness: 600, damping: 30 } as const;

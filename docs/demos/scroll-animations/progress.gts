@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { array, hash } from '@ember/helper';
 import { motion, createRef, useScroll, useSpring } from 'ember-motion';
 
 export default class ScrollProgress extends Component {

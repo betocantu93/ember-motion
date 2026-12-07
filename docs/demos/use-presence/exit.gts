@@ -1,6 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import { modifier } from 'ember-modifier';
 import { AnimatePresence, animate, usePresence } from 'ember-motion';
 

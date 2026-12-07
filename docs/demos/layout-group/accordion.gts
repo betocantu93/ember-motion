@@ -1,7 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, LayoutGroup } from 'ember-motion';
 
 class Item extends Component<{ Args: { title: string } }> {

@@ -1,7 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, MotionConfig } from 'ember-motion';
 
 export default class ReducedMotion extends Component {

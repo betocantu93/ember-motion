@@ -1,4 +1,3 @@
-import { array, hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 
 const forever = Infinity;

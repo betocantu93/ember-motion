@@ -28,7 +28,6 @@ Pass an owner, usually the component, so the media query listener is removed whe
 
 ```gjs
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, useReducedMotion } from 'ember-motion';
 
 export default class Sidebar extends Component {

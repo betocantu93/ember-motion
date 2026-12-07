@@ -1,6 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import { Reorder, useDragControls } from 'ember-motion';
 
 // Each row starts its drag from the grip only: `@dragListener={{false}}`

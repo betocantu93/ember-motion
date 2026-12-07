@@ -53,7 +53,6 @@ A classic reading-progress bar fixed to the top of the window is the same idea:
 
 ```gjs
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, useScroll } from 'ember-motion';
 
 export default class ReadingProgress extends Component {

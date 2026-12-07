@@ -26,7 +26,6 @@ yarn add ember-motion
 That's it: there's no config, no initializer and no CSS to import. Import what you need and start animating:
 
 ```gjs
-import { hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 
 <template>
@@ -44,6 +43,17 @@ import { motion } from 'ember-motion';
 | Template format  | `.gjs` / `.gts` (template tag) for `<motion.*>` components              |
 | Build            | Vite with Embroider, Embroider + webpack, or classic with `ember-auto-import` v2 |
 | Browsers         | Any browser Ember supports                                               |
+
+### Template keywords on Ember before 7.1
+
+The examples in these docs use `hash`, `array`, `fn`, `on`, `eq` and the other template keywords that Ember 7.1 and newer provide in `.gjs`/`.gts` files without an import. On Ember 6.4 to 7.0, import the ones a template uses:
+
+```gjs
+import { array, fn, hash } from '@ember/helper';
+import { on } from '@ember/modifier';
+```
+
+`eq`, `not`, `and`, `or`, `gt` and the other comparisons arrived as keywords in 7.1 too; before that they come from an addon such as `ember-truth-helpers`, or a small function of your own.
 
 ## Vite and Embroider apps
 

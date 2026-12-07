@@ -1,5 +1,4 @@
 import type { TOC } from '@ember/component/template-only';
-import { hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 
 // Your own component: it only needs to spread `...attributes` onto the

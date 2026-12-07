@@ -1,4 +1,3 @@
-import { array } from '@ember/helper';
 import { modifier } from 'ember-modifier';
 import { animate, inView } from 'ember-motion';
 

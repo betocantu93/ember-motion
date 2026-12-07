@@ -3,8 +3,6 @@
 // AnimatePresence shrinks it into the bin; anywhere else it springs home.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   animate,

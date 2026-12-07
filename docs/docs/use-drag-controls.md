@@ -30,7 +30,6 @@ Create the controls, pass them to the draggable element with `@dragControls`, an
 
 ```gjs
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import { motion, useDragControls } from 'ember-motion';
 
 export default class Sheet extends Component {

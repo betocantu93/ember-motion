@@ -2,8 +2,6 @@
 // stiffness, and an SVG "goo" filter fuses them. useVelocity stretches the
 // leading blob along its direction of travel.
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   useMotionValue,

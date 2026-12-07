@@ -51,7 +51,7 @@ React swaps an element by changing its `key`. In Ember, use `{{#each}}` with `ke
 </AnimatePresence>
 ```
 
-`array` comes from `@ember/helper`.
+`array` is a template keyword in Ember 7.1 and newer, so it needs no import (see [Installation](./installation#template-keywords-on-ember-before-7-1) for older versions).
 
 ## Modes
 

@@ -1,6 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
 import { motion, useReducedMotion } from 'ember-motion';
 
 export default class Status extends Component {

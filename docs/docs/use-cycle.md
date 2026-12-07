@@ -28,7 +28,6 @@ Pass the values as arguments. The first one is current to begin with:
 
 ```gjs
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import { motion, useCycle } from 'ember-motion';
 
 export default class Menu extends Component {

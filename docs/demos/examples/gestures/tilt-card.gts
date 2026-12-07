@@ -2,8 +2,6 @@
 // mapped to rotateX/rotateY with useTransform. useMotionTemplate builds the
 // glare's radial-gradient and the shadow from the same two values.
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import {
   motion,
   useMotionTemplate,

@@ -1,4 +1,3 @@
-import { hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 
 // CSS variable names aren't valid `hash` keys, so build the target in JS.

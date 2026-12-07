@@ -2,7 +2,6 @@
 // its pathLength follows scrollYProgress through a spring. The stops are
 // scroll-triggered: @whileInView switches a variant, which staggers its children.
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, createRef, useScroll, useSpring } from 'ember-motion';
 
 const STEP = 150; // height of one stop, in px

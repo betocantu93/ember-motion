@@ -3,8 +3,6 @@
 // ring is one shared `@layoutId`, and the final tick draws itself.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { array, fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, AnimatePresence } from 'ember-motion';
 
 const steps = ['Plan', 'Team', 'Extras', 'Done'];
@@ -48,7 +46,6 @@ export default class Stepper extends Component {
   is = (step: number) => step === this.step;
   isDone = (step: number) => step < this.step;
   has = (extra: string) => this.chosen.includes(extra);
-  eq = (a: unknown, b: unknown) => a === b;
   pickPlan = (name: string) => (this.plan = name);
   pickSize = (size: string) => (this.size = size);
   toggleExtra = (extra: string) =>
@@ -102,16 +99,16 @@ export default class Stepper extends Component {
               @exit="exit"
               @transition={{hash duration=0.18 ease="easeOut"}}
             >
-              {{#if (this.eq step 0)}}
+              {{#if (eq step 0)}}
                 <h4>Pick a plan</h4>
                 <div class="options">
                   {{#each plans key="id" as |plan|}}
                     <button
                       type="button"
-                      class="option {{if (this.eq plan.name this.plan) 'on'}}"
+                      class="option {{if (eq plan.name this.plan) 'on'}}"
                       {{on "click" (fn this.pickPlan plan.name)}}
                     >
-                      {{#if (this.eq plan.name this.plan)}}
+                      {{#if (eq plan.name this.plan)}}
                         <motion.i
                           class="glow"
                           @layoutId="plan-glow"
@@ -123,16 +120,16 @@ export default class Stepper extends Component {
                     </button>
                   {{/each}}
                 </div>
-              {{else if (this.eq step 1)}}
+              {{else if (eq step 1)}}
                 <h4>How big is your team?</h4>
                 <div class="options">
                   {{#each sizes as |size|}}
                     <button
                       type="button"
-                      class="option {{if (this.eq size this.size) 'on'}}"
+                      class="option {{if (eq size this.size) 'on'}}"
                       {{on "click" (fn this.pickSize size)}}
                     >
-                      {{#if (this.eq size this.size)}}
+                      {{#if (eq size this.size)}}
                         <motion.i
                           class="glow"
                           @layoutId="size-glow"
@@ -144,7 +141,7 @@ export default class Stepper extends Component {
                     </button>
                   {{/each}}
                 </div>
-              {{else if (this.eq step 2)}}
+              {{else if (eq step 2)}}
                 <h4>Any extras?</h4>
                 {{#each extras as |extra|}}
                   <button

@@ -1,7 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { array } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion } from 'ember-motion';
 
 const variants = {

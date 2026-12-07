@@ -4,8 +4,6 @@
 // AnimatePresence, so filtering reflows the list as rows fade out.
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, AnimatePresence, createRef, wrap } from 'ember-motion';
 
 interface Command {

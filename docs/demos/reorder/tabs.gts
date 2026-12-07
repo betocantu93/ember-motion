@@ -1,6 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
 import { Reorder } from 'ember-motion';
 
 // A horizontal group: items lift while dragged with `@whileDrag`.

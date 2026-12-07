@@ -3,8 +3,6 @@
 // top, and morphing is just animating `d` (with a spring, so it overshoots).
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion, wrap } from 'ember-motion';
 
 const POINTS = 96;

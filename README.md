@@ -9,7 +9,6 @@ React and Vue. ember-motion adds the Ember layer: Glimmer components, a modifier
 and Ember-shaped equivalents of Motion's hooks.
 
 ```gjs
-import { hash } from '@ember/helper';
 import { motion, AnimatePresence } from 'ember-motion';
 
 <template>

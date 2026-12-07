@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { on } from '@ember/modifier';
 import { motion, useDragControls } from 'ember-motion';
 
 export default class Handle extends Component {

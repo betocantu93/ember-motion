@@ -18,7 +18,6 @@ description: Animate any element, or any component that spreads ...attributes, w
 Import `motion` (the same import as the components) and use it in modifier position. Its named arguments are the motion component's args without the `@`:
 
 ```gjs
-import { hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 
 <template>
@@ -61,7 +60,6 @@ Modifier-animated elements take part in variant propagation, `<AnimatePresence>`
 Modifiers applied to a component invocation are forwarded to the element where the component spreads `...attributes`. So any component that spreads `...attributes` can be animated from outside:
 
 ```gjs
-import { hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 import Card from './card';
 

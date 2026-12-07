@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { hash } from '@ember/helper';
 import { motion, createRef, useScroll } from 'ember-motion';
 
 const paragraphs = [

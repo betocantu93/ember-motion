@@ -111,7 +111,6 @@ Sometimes the animation is the behaviour under test. Then wait for it to finish 
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render } from '@ember/test-helpers';
-import { hash } from '@ember/helper';
 import { motion } from 'ember-motion';
 import { nextFrame } from '../helpers/frame';
 

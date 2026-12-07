@@ -1,12 +1,8 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { fn, hash } from '@ember/helper';
-import { on } from '@ember/modifier';
 import { motion } from 'ember-motion';
 
 const tabs = ['Tomato', 'Lettuce', 'Cheese'];
-const eq = (a: unknown, b: unknown) => a === b;
-
 export default class SharedTabs extends Component {
   @tracked selected = 'Tomato';
 
