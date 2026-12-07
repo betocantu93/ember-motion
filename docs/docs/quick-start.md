@@ -1,116 +1,108 @@
+---
+title: Quick start
+description: A five-minute tour of ember-motion. Your first animation, enter animations, gestures, exit animations, layout animations and scroll animations.
+---
+
 # Quick start
 
-A five-minute tour: render your first animated element, add a gesture, and animate something out of the DOM.
+This page is a fast tour of what ember-motion can do. Each section links to a full guide. If you haven't installed it yet, start with [Installation](/docs/installation).
 
-## Example
+## Your first animation
 
-<DemoFrame title="Example">
-  <div class="stage-row">
-    <div class="box"></div>
-  </div>
+Everything starts with a `motion` component. There's one for every HTML and SVG element: `<motion.div>`, `<motion.button>`, `<motion.li>`, `<motion.circle>` and so on. They render exactly the element you'd expect, plus superpowers.
 
-  <template #code>
+Pass the values you want to `@animate`:
+
+<EmberDemo name="quick-start/first-animation" title="rotate: 360" height="240px">
+
+<<< @/demos/quick-start/first-animation.gts
+
+</EmberDemo>
+
+When any value in `@animate` changes, the element animates to it. Because args are autotracked, that's just a tracked property:
 
 ```gjs
-import { Motion } from 'ember-motion';
-
-<template>
-  <Motion
-    class="box"
-    @initial={{hash opacity=0 scale=0.6}}
-    @animate={{hash opacity=1 scale=1 rotate=180}}
-    @transition={{hash type="spring" stiffness=300 damping=12}}
-  />
-</template>
+<motion.div @animate={{hash x=this.x}} />
 ```
 
-  </template>
-</DemoFrame>
+Transforms (`x`, `y`, `scale`, `rotate` …) can be animated independently of each other, and colours, sizes, filters, shadows and CSS variables work too. Read more in [Animation](/docs/animation).
 
-::: tip
-Placeholder page. The real content for this section is on its way; the example above only exists to exercise the demo frame and code styling.
-:::
+### Transitions
 
-## Props
+By default, physical values like `x` and `scale` animate with a spring, and visual values like `opacity` and `color` with a tween. Change how any animation behaves with `@transition`:
 
-| Prop          | Type                  | Default | Description                                         |
-| ------------- | --------------------- | ------- | --------------------------------------------------- |
-| `@initial`    | `Target \| false`     | `-`     | Values the element starts from before it animates.  |
-| `@animate`    | `Target`              | `-`     | Values to animate to whenever they change.          |
-| `@transition` | `Transition`          | spring  | How to get there: spring, tween or inertia options. |
-| `@as`         | `string`              | `"div"` | The element to render.                              |
-
-## Demo primitives
-
-Classes available to example content inside a `DemoFrame`.
-
-<DemoFrame title="Primitives" height="360px" :replayable="false">
-  <div class="stage-col">
-    <div class="stage-row">
-      <div class="box sm"></div>
-      <div class="box"></div>
-      <div class="box alt sm"></div>
-      <div class="ball"></div>
-      <div class="ball hot sm"></div>
-      <div class="box ghost sm"></div>
-    </div>
-    <div class="stage-row">
-      <span class="pill active">Active</span>
-      <span class="pill">Pill</span>
-      <button class="btn primary">Animate</button>
-      <button class="btn">Reset</button>
-    </div>
-  </div>
-</DemoFrame>
-
-<DemoFrame title="Lists, cards and drag areas" height="320px">
-  <div class="stage-row">
-    <ul class="list">
-      <li class="list-item">Tomato</li>
-      <li class="list-item">Cucumber</li>
-      <li class="list-item">Cheese</li>
-    </ul>
-    <div class="drag-area"><div class="box sm"></div></div>
-    <div class="card"><h4>Card</h4><p>A raised surface for richer demo content.</p></div>
-  </div>
-</DemoFrame>
-
-## Code
-
-```gts
-import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
-import { on } from '@ember/modifier';
-import { motion } from 'ember-motion';
-
-export default class Toggle extends Component<{ Args: { label: string } }> {
-  @tracked isOn = false;
-
-  toggle = () => (this.isOn = !this.isOn); // [!code highlight]
-
-  <template>
-    <button class="btn" type="button" {{on "click" this.toggle}}>
-      {{@label}}
-    </button>
-    <div class="box" {{motion animate=(hash x=(if this.isOn 120 0))}}></div>
-  </template>
-}
+```gjs
+<motion.div
+  @animate={{hash x=100}}
+  @transition={{hash type="spring" bounce=0.4 visualDuration=0.5}}
+/>
 ```
 
-```hbs
-<Motion @animate={{hash opacity=1}} @whileHover={{hash scale=1.1}} as |m|>
-  {{m.progress}}
-</Motion>
-```
+See [Transitions](/docs/transitions) for every option.
 
-::: info
-Informational callout. Use `inline code` freely.
-:::
+## Enter animations
 
-::: warning
-Layout animations need the element to be measurable, so avoid `display: contents`.
-:::
+When an element first renders, it animates from its CSS (or `@initial`) to `@animate`:
 
-::: danger
-Removing a component without `AnimatePresence` skips its exit animation.
-:::
+<EmberDemo name="quick-start/enter" title="Enter animation" height="240px">
+
+<<< @/demos/quick-start/enter.gts
+
+</EmberDemo>
+
+Set `@initial={{false}}` to skip the enter animation and render straight at `@animate`.
+
+## Gestures
+
+`@whileHover`, `@whileTap`, `@whileFocus`, `@whileDrag` and `@whileInView` animate an element while a gesture is active, then back again when it ends. Add `@drag` to make an element draggable:
+
+<EmberDemo name="quick-start/gestures" title="Hover, tap and drag" height="260px">
+
+<<< @/demos/quick-start/gestures.gts
+
+</EmberDemo>
+
+Learn more in [Gestures](/docs/gestures).
+
+## Exit animations
+
+Glimmer removes elements from the DOM straight away. Wrap them in `<AnimatePresence>` and they'll animate to `@exit` first:
+
+<EmberDemo name="quick-start/exit" title="AnimatePresence" height="280px">
+
+<<< @/demos/quick-start/exit.gts
+
+</EmberDemo>
+
+Read [Exit animations](/docs/exit-animations) for the details.
+
+## Layout animations
+
+Add `@layout` and an element animates whenever its size or position changes after a render, even for properties CSS can't animate, like `justify-content`:
+
+<EmberDemo name="quick-start/layout" title="Layout animation" height="220px">
+
+<<< @/demos/quick-start/layout.gts
+
+</EmberDemo>
+
+Give two different elements the same `@layoutId` and Motion animates between them as one replaces the other. See [Layout animations](/docs/layout-animations).
+
+## Scroll animations
+
+`@whileInView` animates an element when it scrolls into view. Here the demo scrolls inside its own container, so `@viewport` points at it with a [ref](/docs/create-ref):
+
+<EmberDemo name="quick-start/scroll" title="Scroll-triggered" height="320px">
+
+<<< @/demos/quick-start/scroll.gts
+
+</EmberDemo>
+
+For effects tied directly to scroll position, like progress bars and parallax, use [`useScroll`](/docs/use-scroll). Both are covered in [Scroll animations](/docs/scroll-animations).
+
+## Where next?
+
+- **Orchestrate** whole trees of elements with [variants](/docs/variants).
+- **Animate SVG** paths and attributes with [SVG animation](/docs/svg-animation).
+- **Keep your markup** and use the [`{{motion}}` modifier](/docs/motion-modifier).
+- **Know Motion already?** Read [Coming from React or Vue](/docs/coming-from-react).
