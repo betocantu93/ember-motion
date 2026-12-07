@@ -501,6 +501,10 @@ export interface UseScrollOptions {
 
 const isRefPending = (ref?: RefLike) => Boolean(ref && !ref.current);
 
+const isWebKit = () =>
+  typeof navigator !== 'undefined' &&
+  navigator.vendor === 'Apple Computer, Inc.';
+
 /**
  * Where native ScrollTimeline/ViewTimeline is available, scroll progress
  * values carry an `accelerate` config, so motion elements (and range
@@ -509,6 +513,10 @@ const isRefPending = (ref?: RefLike) => Boolean(ref && !ref.current);
  */
 function canAccelerateScroll(target?: RefLike, offset?: ScrollOffsetValue) {
   if (typeof window === 'undefined') return false;
+  // WebKit's scroll timelines are new (Safari 26) and left these
+  // animations unstyled there, so Safari, and every iOS browser, tracks
+  // scroll from JS like browsers without them.
+  if (isWebKit()) return false;
   return target
     ? supportsViewTimeline() && hasViewTimelineRange(offset)
     : supportsScrollTimeline() && !offset;
@@ -531,12 +539,25 @@ function makeAccelerateConfig(
           microtask.read(start);
           return;
         }
-        cleanup = scroll(animation, {
+        const scrollOptions = {
           ...options,
           axis,
           container: container?.current || undefined,
           target: target?.current || undefined,
-        } as never);
+        };
+        try {
+          cleanup = scroll(animation, scrollOptions as never);
+        } catch {
+          // A browser that refuses the native timeline still gets the
+          // value: an explicit offset makes scroll() track it from JS.
+          cleanup = scroll(animation, {
+            ...scrollOptions,
+            offset: scrollOptions.offset ?? [
+              [0, 0],
+              [1, 1],
+            ],
+          } as never);
+        }
       };
       microtask.read(start);
       return () => {
