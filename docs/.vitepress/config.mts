@@ -64,7 +64,9 @@ export default defineConfig({
 
     search: { provider: 'local' },
 
-    socialLinks: [{ icon: 'github', link: 'https://github.com/' }],
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/betocantu93/ember-motion' },
+    ],
 
     outline: { level: [2, 3] },
 
