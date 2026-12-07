@@ -97,6 +97,13 @@ export class MotionState {
   /** The live (lazily read) args, for reads before Glimmer re-renders. */
   liveArgs?: Record<string, unknown>;
   parent?: MotionState;
+  /** Motion states whose closest motion ancestor is this one. */
+  childStates = new Set<MotionState>();
+  /**
+   * The variant labels children inherited at the last create/update, to
+   * tell when they change.
+   */
+  treeKey = '';
   visualElement?: VisualElement<HTMLElement | SVGElement>;
   presence?: Presence;
   presenceChild?: PresenceChild;
@@ -111,7 +118,10 @@ export class MotionState {
   isDestroyed = false;
   /** Waiting for `<AnimatePresence mode="wait">` to finish exiting. */
   isWaiting = false;
-  private staticStyleKeys = new Set<string>();
+  /** The `@style` values last written to the element, by key. */
+  private staticStyles = new Map<string, unknown>();
+  /** Keys the VisualElement rendered on mount, which it owns from then on. */
+  private mountedValueKeys = new Set<string>();
   private setAttributes = new Set<string>();
 
   constructor(element: HTMLElement | SVGElement, props: Props) {
@@ -214,6 +224,7 @@ export class MotionState {
     if (this.isCreated || this.isDestroyed) return;
     this.isCreated = true;
     this.resolveContext();
+    this.parent?.childStates.add(this);
 
     let props = this.buildProps(this.rawProps);
     /**
@@ -231,9 +242,11 @@ export class MotionState {
       props = this.buildProps(this.rawProps);
     }
     this.props = props;
+    this.treeKey = treeKeyOf(this.treeVariants);
     const parentElement = this.parent?.visualElement;
 
     const latestValues = this.makeLatestValues(props);
+    this.mountedValueKeys = new Set(Object.keys(latestValues));
     const isSVG = this.element instanceof SVGElement;
 
     const options = {
@@ -303,22 +316,49 @@ export class MotionState {
    * New args from the modifier.
    */
   setProps(rawProps: Props) {
+    const previous = this.rawProps;
     this.rawProps = rawProps;
     if (!this.isCreated) return;
+    /**
+     * Like framer-motion's `memo(arePropsEqual)`: args recomputed to equal
+     * values (e.g. a `(hash)` whose inputs were set to the same values)
+     * have nothing to update. Layout and drag elements always update, as
+     * they measure on every render.
+     */
+    if (
+      !rawProps.layout &&
+      rawProps.layoutId === undefined &&
+      !rawProps.drag &&
+      isShallowEqual(previous, rawProps, isShallowEqual) &&
+      isShallowEqual(
+        this.config as Record<string, unknown>,
+        mergeConfigs(this.configBlocks.map((block) => block.value)) as Record<string, unknown>,
+        isShallowEqual,
+      )
+    ) {
+      return;
+    }
     pendingUpdates.add(this);
     requestFlush();
   }
 
   /**
-   * Apply new props after Glimmer has re-rendered.
+   * Apply new props after Glimmer has re-rendered. Returns whether the
+   * variant labels this element's children inherit changed.
+   *
+   * Like React's commit, every element's props are applied (parents first)
+   * before any element diffs its animations (`animateUpdate`, children
+   * first), so animation state reads its parent's latest props.
    */
-  update() {
+  update(): boolean {
     const { visualElement } = this;
-    if (!visualElement || !this.isMounted || this.isDestroyed) return;
+    if (!visualElement || !this.isMounted || this.isDestroyed) return false;
 
     // `<MotionConfig>` args may have changed (the modifier consumes them).
     this.config = mergeConfigs(this.configBlocks.map((block) => block.value));
     const props = (this.props = this.buildProps(this.rawProps));
+    const previousTreeKey = this.treeKey;
+    this.treeKey = treeKeyOf(this.treeVariants);
 
     if (
       !visualElement.projection &&
@@ -337,7 +377,19 @@ export class MotionState {
     this.applyAttributes();
     this.applyStaticStyles();
     visualElement.updateFeatures();
+    // As framer-motion's layout effect does after every render, so values
+    // set from props (e.g. `@style` transforms) are written this microtask.
+    visualElement.scheduleRenderMicrotask();
     layoutTracker.update(this);
+    return this.treeKey !== previousTreeKey;
+  }
+
+  /**
+   * Diff the animation props applied by `update()` and start animations.
+   */
+  animateUpdate() {
+    const { visualElement } = this;
+    if (!visualElement || !this.isMounted || this.isDestroyed) return;
     visualElement.animationState?.animateChanges();
   }
 
@@ -373,6 +425,7 @@ export class MotionState {
   destroy() {
     if (this.isDestroyed) return;
     this.isDestroyed = true;
+    this.parent?.childStates.delete(this);
     layoutTracker.detach(this);
     this.visualElement?.unmount();
     this.presenceChild?.states.delete(this);
@@ -416,13 +469,28 @@ export class MotionState {
       : false;
     isInitialAnimationBlocked = isInitialAnimationBlocked || initial === false;
 
-    const variantToSet = isInitialAnimationBlocked ? animate : initial;
+    /**
+     * As in Motion for Vue: under `skipAnimations` an element starts where
+     * its (skipped) animation ends, so it never draws `initial` for a frame.
+     * Unlike `initial={false}`, the mount animation still runs (instantly).
+     */
+    const startsAtAnimate =
+      !isInitialAnimationBlocked && Boolean(this.config.skipAnimations);
+    const variantsToSet = isInitialAnimationBlocked
+      ? [animate]
+      : startsAtAnimate
+        ? [initial, animate]
+        : [initial];
 
-    if (
-      variantToSet &&
-      typeof variantToSet !== 'boolean' &&
-      !isAnimationControls(variantToSet)
-    ) {
+    for (const variantToSet of variantsToSet) {
+      if (
+        !variantToSet ||
+        typeof variantToSet === 'boolean' ||
+        isAnimationControls(variantToSet)
+      ) {
+        continue;
+      }
+      const isFinal = isInitialAnimationBlocked || variantToSet === animate;
       const list = Array.isArray(variantToSet) ? variantToSet : [variantToSet];
       for (const definition of list) {
         const resolved = resolveVariantFromProps(props as never, definition as never);
@@ -432,7 +500,7 @@ export class MotionState {
         for (const key in target) {
           let valueTarget = target[key];
           if (Array.isArray(valueTarget)) {
-            const i = isInitialAnimationBlocked ? valueTarget.length - 1 : 0;
+            const i = isFinal ? valueTarget.length - 1 : 0;
             valueTarget = valueTarget[i];
           }
           if (valueTarget !== null) values[key] = valueTarget as never;
@@ -455,20 +523,32 @@ export class MotionState {
     const style = (this.props.style ?? {}) as Record<string, unknown>;
     const nextKeys = new Set<string>();
 
+    /**
+     * Like React's style diffing, only write values that changed since the
+     * last render, so an unchanged `@style` doesn't overwrite what Motion
+     * rendered since. Values Motion rendered on mount (from `initial`) or
+     * has a motion value for are Motion's to render, as React merges
+     * those over `style`.
+     */
+    const previous = this.staticStyles;
+    const next = new Map<string, unknown>();
     for (const key in style) {
       const value = style[key];
       if (isMotionValue(value) || isForcedMotionValue(key, this.props as never)) {
         continue;
       }
-      if (this.visualElement?.hasValue(key)) continue;
+      if (this.visualElement?.hasValue(key) || this.mountedValueKeys.has(key)) continue;
       nextKeys.add(key);
-      setStyle(element, key, value);
+      next.set(key, value);
+      if (!previous.has(key) || previous.get(key) !== value) {
+        setStyle(element, key, value);
+      }
     }
 
-    for (const key of this.staticStyleKeys) {
+    for (const key of previous.keys()) {
       if (!nextKeys.has(key)) setStyle(element, key, null);
     }
-    this.staticStyleKeys = nextKeys;
+    this.staticStyles = next;
 
     const props = this.props;
     if (props.drag && props.dragListener !== false) {
@@ -501,6 +581,18 @@ export class MotionState {
       }
     }
 
+    /**
+     * `fx` marks the element for a canvas layer to draw. As in Motion for
+     * React and Vue, `true` or `""` renders a bare `fx` attribute.
+     */
+    if (props.fx === true || (props.fx as unknown) === '') {
+      wants.add('fx');
+      if (!element.hasAttribute('fx')) {
+        element.setAttribute('fx', '');
+        this.setAttributes.add('fx');
+      }
+    }
+
     for (const name of this.setAttributes) {
       if (!wants.has(name)) {
         element.removeAttribute(name);
@@ -512,6 +604,38 @@ export class MotionState {
   get projection(): IProjectionNode | undefined {
     return this.visualElement?.projection as IProjectionNode | undefined;
   }
+}
+
+/**
+ * Ported from framer-motion's `isShallowEqual` (MIT): compares plain objects
+ * and arrays key by key with `isEqual`, anything else by identity.
+ */
+function isShallowEqual(
+  a: unknown,
+  b: unknown,
+  isEqual: (a: unknown, b: unknown) => boolean = (x, y) => x === y,
+): boolean {
+  if (a === b) return true;
+  const type = (a as { constructor?: unknown } | null | undefined)?.constructor;
+  if (
+    !b ||
+    type !== (b as { constructor?: unknown }).constructor ||
+    (type !== Object && type !== Array)
+  ) {
+    return false;
+  }
+  let numKeys = 0;
+  for (const key in b as Record<string, unknown>) {
+    numKeys++;
+    if (!isEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])) {
+      return false;
+    }
+  }
+  return numKeys === Object.keys(a as object).length;
+}
+
+function treeKeyOf({ initial, animate }: TreeVariants) {
+  return JSON.stringify([initial, animate]);
 }
 
 function setStyle(element: HTMLElement | SVGElement, key: string, value: unknown) {
@@ -578,14 +702,32 @@ const flush = () => {
   }
 
   if (pendingUpdates.size) {
-    const updates = [...pendingUpdates]
+    const pending = [...pendingUpdates]
       .map((state) => ({ state, depth: depthOf(state.element) }))
-      .sort((a, b) => b.depth - a.depth)
+      .sort((a, b) => a.depth - b.depth)
       .map(({ state }) => state);
     pendingUpdates.clear();
-    for (const state of updates) {
-      if (!state.isWaiting) state.update();
-    }
+
+    /**
+     * In React, every motion descendant re-renders when the variant labels
+     * it inherits change (they're in MotionContext), even if its own props
+     * didn't. Glimmer only updates elements whose own args changed, so
+     * update the children of any element whose inherited labels changed
+     * too: e.g. so a child animates a value its new variant no longer
+     * defines back to its base.
+     */
+    const updated: MotionState[] = [];
+    const seen = new Set<MotionState>();
+    const applyProps = (state: MotionState) => {
+      if (seen.has(state) || state.isWaiting) return;
+      seen.add(state);
+      updated.push(state);
+      if (state.update()) state.childStates.forEach(applyProps);
+    };
+    pending.forEach(applyProps);
+
+    // Children first, as React runs effects.
+    for (let i = updated.length - 1; i >= 0; i--) updated[i]!.animateUpdate();
   }
 
   layoutTracker.afterRender();
