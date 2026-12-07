@@ -8,6 +8,8 @@ export interface MotionSignature<E extends Element = Element> {
   Args: MotionProps & {
     /** The element to render. Defaults to `div`. */
     tag?: string;
+    /** Alias of `@tag`. */
+    as?: string;
   };
   Blocks: { default: [] };
 }
@@ -21,7 +23,7 @@ export interface MotionSignature<E extends Element = Element> {
  */
 export default class Motion extends Component<MotionSignature> {
   get tag(): string {
-    return (this.args.tag as string | undefined) ?? 'div';
+    return (this.args.tag as string | undefined) ?? (this.args.as as string | undefined) ?? 'div';
   }
 
   <template>

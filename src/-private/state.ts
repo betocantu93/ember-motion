@@ -274,7 +274,8 @@ export class MotionState {
       blockInitialAnimation: this.presenceContext
         ? this.presenceContext.initial === false
         : false,
-      reducedMotionConfig: this.config.reducedMotion,
+      // React's default when no <MotionConfig> sets it.
+      reducedMotionConfig: this.config.reducedMotion ?? 'never',
       skipAnimations: this.config.skipAnimations,
     };
 
@@ -316,7 +317,7 @@ export class MotionState {
     }
     this.visualElement = visualElement;
 
-    if (props.layout || props.layoutId !== undefined || props.drag) {
+    if (needsProjection(props)) {
       (HTMLProjectionNode as unknown as {
         create(ve: VisualElement, props: Props, config?: unknown): void;
       }).create(
@@ -410,7 +411,7 @@ export class MotionState {
 
     if (
       !visualElement.projection &&
-      (props.layout || props.layoutId !== undefined || props.drag)
+      needsProjection(props)
     ) {
       (HTMLProjectionNode as unknown as {
         create(ve: VisualElement, props: Props, config?: unknown): void;
@@ -798,3 +799,19 @@ export function mountStates(states: MotionState[]) {
 }
 
 setFlushHandler(flush);
+
+/**
+ * React gives every motion element a projection node; here only elements
+ * that take part in layout animation get one, as they're measured on every
+ * render.
+ */
+function needsProjection(props: Props) {
+  return Boolean(
+    props.layout ||
+      props.layoutId !== undefined ||
+      props.drag ||
+      props.layoutScroll ||
+      props.layoutRoot,
+  );
+}
+

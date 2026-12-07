@@ -695,8 +695,9 @@ export function useInView(
  *
  * ```gjs
  * class Example extends Component {
- *   [scope, animate] = useAnimate(this);
- *   go = () => this.animate('li', { opacity: 1 });
+ *   animation = useAnimate(this);
+ *   scope = this.animation[0];
+ *   go = () => this.animation[1]('li', { opacity: 1 });
  *   <template><ul {{this.scope}}>...</ul></template>
  * }
  * ```
@@ -713,12 +714,10 @@ export function useAnimate<E extends Element = HTMLElement>(owner: Owner) {
     const config = scope.current
       ? findBlock<MotionConfigValue>(scope.current, 'config')?.value
       : undefined;
+    // As in React, motion isn't reduced unless a `<MotionConfig>` asks.
+    const mode = config?.reducedMotion ?? 'never';
     const reduceMotion =
-      config?.reducedMotion === 'always'
-        ? true
-        : config?.reducedMotion === 'never'
-          ? false
-          : prefersReducedMotionNow() || undefined;
+      mode === 'always' ? true : mode === 'never' ? false : prefersReducedMotionNow() || undefined;
     const skipAnimations = config?.skipAnimations;
     if (reduceMotion === undefined && skipAnimations === undefined) {
       return (scopedAnimate as (...a: unknown[]) => unknown)(...args);
