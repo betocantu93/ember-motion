@@ -1,4 +1,5 @@
 import Component from '@glimmer/component';
+import type Owner from '@ember/owner';
 import {
   animate,
   MotionText,
@@ -10,7 +11,7 @@ export default class Counter extends Component {
   count = useMotionValue(0, this);
   rounded = useTransform(this.count, (latest: number) => Math.round(latest));
 
-  constructor(owner: unknown, args: object) {
+  constructor(owner: Owner, args: object) {
     super(owner as never, args as never);
     this.run();
   }

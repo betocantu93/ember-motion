@@ -316,9 +316,28 @@ export function useTransform(
  * to create one, or a motion value to follow. Pass an owner to stop
  * following the source when the owner is destroyed.
  */
+type UseSpringOptions = SpringOptions &
+  Pick<FollowValueOptions, 'skipInitialAnimation'>;
+
+// Overloads keep `useSpring(0)` a MotionValue<number>, not MotionValue<0>.
+export function useSpring(
+  source: number | MotionValue<number>,
+  options?: UseSpringOptions,
+  owner?: Owner,
+): MotionValue<number>;
+export function useSpring(
+  source: string | MotionValue<string>,
+  options?: UseSpringOptions,
+  owner?: Owner,
+): MotionValue<string>;
 export function useSpring<T extends number | string>(
   source: T | MotionValue<T>,
-  options?: SpringOptions & Pick<FollowValueOptions, 'skipInitialAnimation'>,
+  options?: UseSpringOptions,
+  owner?: Owner,
+): MotionValue<T>;
+export function useSpring<T extends number | string>(
+  source: T | MotionValue<T>,
+  options?: UseSpringOptions,
   owner?: Owner,
 ): MotionValue<T> {
   return useFollow(source, options ?? {}, attachSpring as never, owner);
@@ -334,6 +353,21 @@ export function useSpring<T extends number | string>(
  * y = useFollowValue(this.x, { type: 'tween', duration: 0.5 }, this);
  * ```
  */
+export function useFollowValue(
+  source: number | MotionValue<number>,
+  options?: FollowValueOptions,
+  owner?: Owner,
+): MotionValue<number>;
+export function useFollowValue(
+  source: string | MotionValue<string>,
+  options?: FollowValueOptions,
+  owner?: Owner,
+): MotionValue<string>;
+export function useFollowValue<T extends number | string>(
+  source: T | MotionValue<T>,
+  options?: FollowValueOptions,
+  owner?: Owner,
+): MotionValue<T>;
 export function useFollowValue<T extends number | string>(
   source: T | MotionValue<T>,
   options?: FollowValueOptions,

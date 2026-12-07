@@ -3,6 +3,7 @@
 // to rest. An SVG displacement filter bends whatever is under the droplet.
 // Scrolling the feed down shrinks the bar with a layout animation.
 import Component from '@glimmer/component';
+import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import {
   motion,
@@ -172,7 +173,7 @@ export default class GlassTabBar extends Component {
 
   scrollY = useScroll(this, { container: this.scroller }).scrollY;
 
-  constructor(owner: unknown, args: object) {
+  constructor(owner: Owner, args: object) {
     super(owner, args);
     useAnimationFrame(this, () => {
       const element = this.droplet.current;

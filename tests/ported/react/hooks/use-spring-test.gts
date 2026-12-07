@@ -368,3 +368,20 @@ module(
     });
   },
 );
+
+module('ember-motion | useSpring | types', function () {
+  // A literal argument must not narrow the value's type: these calls only
+  // compile when `useSpring(0)` is a MotionValue<number>.
+  test('a value made from a literal takes any number or string', function (assert) {
+    const spring = useSpring(0);
+    spring.jump(36);
+    const follow = useFollowValue(1, { type: 'tween' });
+    follow.jump(0.06);
+    const unit = useSpring('0px');
+    unit.jump('12px');
+    assert.deepEqual(
+      [spring.get(), follow.get(), unit.get()],
+      [36, 0.06, '12px'],
+    );
+  });
+});
