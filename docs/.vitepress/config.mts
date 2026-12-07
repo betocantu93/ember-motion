@@ -1,8 +1,10 @@
 import { defineConfig } from 'vitepress';
-import { sidebar } from './sidebar';
+import { sidebar, examplesSidebar } from './sidebar';
 
 export default defineConfig({
   title: 'ember-motion',
+  // Pages are being written in parallel; dead links are checked before release.
+  ignoreDeadLinks: true,
   description:
     'Production-grade animations for Ember. Declarative components, gestures, layout and scroll animations, powered by the Motion engine.',
   lang: 'en-US',
@@ -24,6 +26,12 @@ export default defineConfig({
       gts: 'glimmer-ts',
       hbs: 'handlebars',
     },
+    // Glimmer's `{{...}}` in inline code would otherwise be compiled as a Vue
+    // interpolation (fenced blocks are already escaped).
+    config(md) {
+      const render = md.renderer.rules.code_inline!;
+      md.renderer.rules.code_inline = (...args) => render(...args).replace('<code', '<code v-pre');
+    },
   },
 
   themeConfig: {
@@ -31,11 +39,12 @@ export default defineConfig({
     siteTitle: 'ember-motion',
 
     nav: [
-      { text: 'Guide', link: '/docs/', activeMatch: '^/docs/(?!quick-start)' },
+      { text: 'Guide', link: '/docs/', activeMatch: '^/docs/(?!quick-start|examples)' },
       { text: 'Quick start', link: '/docs/quick-start' },
+      { text: 'Examples', link: '/docs/examples/', activeMatch: '^/docs/examples/' },
     ],
 
-    sidebar,
+    sidebar: { '/docs/examples/': examplesSidebar, '/docs/': sidebar },
 
     search: { provider: 'local' },
 

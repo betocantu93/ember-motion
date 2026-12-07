@@ -93,3 +93,20 @@ export const sidebar: DefaultTheme.Sidebar = [
     ],
   },
 ];
+
+export const examplesSidebar: DefaultTheme.SidebarItem[] = [
+  {
+    text: 'Examples',
+    items: [
+      { text: 'Gallery', link: '/docs/examples/' },
+      { text: 'Gestures & physics', link: '/docs/examples/gestures' },
+      { text: 'Layout & UI', link: '/docs/examples/layout' },
+      { text: 'Scroll, SVG & text', link: '/docs/examples/scroll-svg-text' },
+      { text: 'Liquid glass', link: '/docs/examples/liquid-glass' },
+    ],
+  },
+  {
+    text: 'Back to the docs',
+    items: [{ text: 'Introduction', link: '/docs/' }],
+  },
+];
