@@ -8,7 +8,10 @@ export * from 'motion';
 
 // Ember components and modifiers.
 export { motion } from './-private/motion-namespace.ts';
-export type { MotionNamespace, MotionComponents } from './-private/motion-namespace.ts';
+export type {
+  MotionNamespace,
+  MotionComponents,
+} from './-private/motion-namespace.ts';
 export { default as Motion } from './components/motion.gts';
 export { default as AnimatePresence } from './components/animate-presence.gts';
 export { default as MotionConfig } from './components/motion-config.gts';
@@ -24,6 +27,7 @@ export {
   useMotionValue,
   useTransform,
   useSpring,
+  useFollowValue,
   useMotionTemplate,
   useVelocity,
   useTime,
@@ -34,6 +38,8 @@ export {
   useInView,
   InViewState,
   useAnimate,
+  useScopeMotion,
+  ScopeMotionState,
   animationControls,
   useAnimationControls,
   useAnimation,
@@ -42,4 +48,8 @@ export {
   useReducedMotion,
   useCycle,
 } from './-private/hooks.ts';
-export type { UseScrollOptions, UseInViewOptions, ElementRef } from './-private/hooks.ts';
+export type {
+  UseScrollOptions,
+  UseInViewOptions,
+  ElementRef,
+} from './-private/hooks.ts';

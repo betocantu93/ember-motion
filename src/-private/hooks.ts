@@ -22,9 +22,22 @@ import {
   motionValue,
   prefersReducedMotion,
   setTarget,
-  springValue,
+  attachSpring,
+  attachFollow,
+  isMotionValue,
+  type FollowValueOptions,
   transformValue,
+  bindAccelerate,
+  cancelMicrotask,
+  microtask,
+  supportsScrollTimeline,
+  supportsViewTimeline,
   type AnimationDefinition,
+  type AnimationPlaybackControls,
+  type MotionScope,
+  type ScopeOptions,
+  type ScopeSetup,
+  scopeMotion,
   type DragControlOptions,
   type FrameData,
   type LegacyAnimationControls,
@@ -37,6 +50,12 @@ import {
 } from 'motion-dom';
 import { createScopedAnimate, inView, scroll } from 'motion';
 import { wrap } from 'motion-utils';
+import {
+  hasViewTimelineRange,
+  type ScrollOffsetValue,
+} from './scroll-range.ts';
+import { findBlock } from './context.ts';
+import type { MotionConfigValue } from './config.ts';
 
 type Owner = object;
 
@@ -112,7 +131,8 @@ export function createRef<E extends Element = HTMLElement>(): ElementRef<E> {
   return new MotionRef<E>() as ElementRef<E>;
 }
 
-type RefLike<E extends Element = Element> = MotionRef<E> | { current: E | null };
+type RefLike<E extends Element = Element> =
+  MotionRef<E> | { current: E | null };
 
 /**
  * Wait until every given ref has an element, then run `start`. Its cleanup
@@ -122,6 +142,8 @@ function whenRefsReady(
   owner: Owner,
   refs: (RefLike | undefined)[],
   start: () => (() => void) | void,
+  /** Runs on every restart, even while a ref is still empty. */
+  onRestart?: () => void,
 ) {
   let cleanup: (() => void) | void;
   let isDestroyed = false;
@@ -130,22 +152,36 @@ function whenRefsReady(
     cleanup?.();
     cleanup = undefined;
     if (isDestroyed) return;
+    onRestart?.();
     if (refs.some((ref) => ref && !ref.current)) return;
     cleanup = start();
   };
 
+  // Restart once per render, however many refs changed.
+  let isScheduled = false;
+  const scheduleRestart = () => {
+    if (isScheduled) return;
+    isScheduled = true;
+    schedule('afterRender', () => {
+      isScheduled = false;
+      restart();
+    });
+  };
+
   const unsubscribes = refs.map((ref) =>
-    ref instanceof MotionRef ? ref.onChange(() => schedule('afterRender', restart)) : undefined,
+    ref instanceof MotionRef ? ref.onChange(scheduleRestart) : undefined,
   );
 
   // Elements are attached as the owner renders.
-  schedule('afterRender', restart);
+  scheduleRestart();
 
   registerDestructor(owner, () => {
     isDestroyed = true;
     cleanup?.();
     unsubscribes.forEach((u) => u?.());
   });
+
+  return restart;
 }
 
 /* -------------------------------------------------------------------- */
@@ -167,9 +203,16 @@ type Transformer<I, O> = (input: I) => O;
  * Create a motion value that transforms the output of others.
  *
  * - `useTransform(x, [0, 100], [0, 1])` maps from one range to another.
+ * - `useTransform(x, [0, 100], { opacity: [0, 1], scale: [0.5, 1] })` maps
+ *   to several output ranges at once, returning an object of motion values.
  * - `useTransform(x, (latest) => latest * 2)` transforms with a function.
  * - `useTransform([x, y], ([x, y]) => x + y)` combines several values.
  * - `useTransform(() => x.get() * 2)` derives from any motion values read.
+ *
+ * React re-runs hooks with new arguments on every render. In Ember, to
+ * point a transform at a new value or range, create a new one (for
+ * instance in a `@cached` getter): `<motion.div @style=...>` accepts new
+ * motion values.
  */
 export function useTransform<O>(transformer: () => O): MotionValue<O>;
 export function useTransform<I, O>(
@@ -180,6 +223,12 @@ export function useTransform<I, O>(
   values: MotionValue<I>[],
   transformer: Transformer<I[], O>,
 ): MotionValue<O>;
+export function useTransform<T extends Record<string, unknown[]>>(
+  value: MotionValue<number>,
+  inputRange: number[],
+  outputMap: T,
+  options?: TransformOptions<T[keyof T][number]>,
+): { [K in keyof T]: MotionValue<T[K][number]> };
 export function useTransform<O>(
   value: MotionValue<number>,
   inputRange: number[],
@@ -189,9 +238,9 @@ export function useTransform<O>(
 export function useTransform(
   input: unknown,
   inputRangeOrTransformer?: unknown,
-  outputRange?: unknown[],
+  outputRangeOrMap?: unknown[] | Record<string, unknown[]>,
   options?: TransformOptions<unknown>,
-): MotionValue<unknown> {
+): MotionValue<unknown> | Record<string, MotionValue<unknown>> {
   if (typeof input === 'function') {
     return transformValue(input as () => unknown);
   }
@@ -204,23 +253,113 @@ export function useTransform(
     const value = input as MotionValue;
     return transformValue(() => transformer(value.get()));
   }
-  return mapValue(
+
+  const inputRange = inputRangeOrTransformer as number[];
+
+  // An output map: one motion value per key (framer-motion's useMapTransform).
+  if (outputRangeOrMap && !Array.isArray(outputRangeOrMap)) {
+    const output: Record<string, MotionValue<unknown>> = {};
+    for (const key of Object.keys(outputRangeOrMap)) {
+      output[key] = useTransform(
+        input as MotionValue<number>,
+        inputRange,
+        outputRangeOrMap[key]!,
+        options,
+      );
+    }
+    return output;
+  }
+
+  const outputRange = outputRangeOrMap as unknown[];
+  const result = mapValue(
     input as MotionValue<number>,
-    inputRangeOrTransformer as number[],
+    inputRange,
     outputRange as never,
     options as never,
   ) as MotionValue<unknown>;
+
+  /**
+   * Propagate a hardware-accelerated input (e.g. scroll progress from
+   * `useScroll`) through range transforms, as framer-motion does.
+   * WAAPI fills missing 0 and 1 offsets with the underlying value, so hold
+   * the end values to match the clamped transform.
+   */
+  const inputAccelerate = (input as MotionValue).accelerate;
+  if (
+    inputAccelerate &&
+    !inputAccelerate.isTransformed &&
+    options?.clamp !== false &&
+    // WAAPI can't call a mixer
+    !options?.mixer
+  ) {
+    const ease = options?.ease;
+    result.accelerate = {
+      ...inputAccelerate,
+      times: [0, ...inputRange, 1],
+      keyframes: [
+        outputRange[0],
+        ...outputRange,
+        outputRange[outputRange.length - 1],
+      ],
+      isTransformed: true,
+      ...(ease
+        ? { ease: Array.isArray(ease) ? [ease[0], ...ease] : ease }
+        : {}),
+    } as never;
+  }
+
+  return result;
 }
 
 /**
  * A motion value that animates to its target with a spring. Pass a number
- * to create one, or a motion value to follow.
+ * to create one, or a motion value to follow. Pass an owner to stop
+ * following the source when the owner is destroyed.
  */
 export function useSpring<T extends number | string>(
   source: T | MotionValue<T>,
-  options?: SpringOptions,
+  options?: SpringOptions & Pick<FollowValueOptions, 'skipInitialAnimation'>,
+  owner?: Owner,
 ): MotionValue<T> {
-  return springValue(source as never, options) as unknown as MotionValue<T>;
+  return useFollow(source, options ?? {}, attachSpring as never, owner);
+}
+
+/**
+ * A motion value that animates to its target with any transition (spring
+ * by default, or tween, inertia, keyframes). Pass a number to create one,
+ * or a motion value to follow. Pass an owner to stop following the source
+ * when the owner is destroyed.
+ *
+ * ```js
+ * y = useFollowValue(this.x, { type: 'tween', duration: 0.5 }, this);
+ * ```
+ */
+export function useFollowValue<T extends number | string>(
+  source: T | MotionValue<T>,
+  options?: FollowValueOptions,
+  owner?: Owner,
+): MotionValue<T> {
+  return useFollow(source, options ?? {}, attachFollow as never, owner);
+}
+
+function useFollow<T extends number | string, O>(
+  source: T | MotionValue<T>,
+  options: O,
+  attach: (
+    value: MotionValue<T>,
+    source: T | MotionValue<T>,
+    options: O,
+  ) => () => void,
+  owner?: Owner,
+): MotionValue<T> {
+  const value = motionValue(isMotionValue(source) ? source.get() : source);
+  const detach = attach(value, source, options);
+  owner &&
+    registerDestructor(owner, () => {
+      detach();
+      value.destroy();
+    });
+  return value;
 }
 
 /**
@@ -237,7 +376,8 @@ export function useMotionTemplate(
       output += fragments[i];
       const value = values[i];
       if (value !== undefined) {
-        output += typeof value === 'object' && 'get' in value ? value.get() : value;
+        output +=
+          typeof value === 'object' && 'get' in value ? value.get() : value;
       }
     }
     return output;
@@ -247,7 +387,10 @@ export function useMotionTemplate(
 /**
  * A motion value that tracks another's velocity.
  */
-export function useVelocity(value: MotionValue<number>, owner?: Owner): MotionValue<number> {
+export function useVelocity(
+  value: MotionValue<number>,
+  owner?: Owner,
+): MotionValue<number> {
   const velocity = motionValue(value.getVelocity());
   const updateVelocity = () => {
     const latest = value.getVelocity();
@@ -278,7 +421,10 @@ export function useTime(owner: Owner): MotionValue<number> {
 /**
  * Subscribe to a motion value's events until the owner is destroyed.
  */
-export function useMotionValueEvent<V, E extends keyof MotionValueEventCallbacks<V>>(
+export function useMotionValueEvent<
+  V,
+  E extends keyof MotionValueEventCallbacks<V>,
+>(
   owner: Owner,
   value: MotionValue<V>,
   event: E,
@@ -343,8 +489,65 @@ export interface UseScrollOptions {
   /** Track this element's progress through the container. */
   target?: RefLike<HTMLElement>;
   /** Where the target and container meet: e.g. `["start end", "end start"]`. */
-  offset?: unknown[];
+  offset?: ScrollOffsetValue;
   axis?: 'x' | 'y';
+  /** Also update when the container's content changes size. */
+  trackContentSize?: boolean;
+}
+
+const isRefPending = (ref?: RefLike) => Boolean(ref && !ref.current);
+
+/**
+ * Where native ScrollTimeline/ViewTimeline is available, scroll progress
+ * values carry an `accelerate` config, so motion elements (and range
+ * `useTransform`s of them) animate on the compositor. Ported from
+ * framer-motion's `useScroll`.
+ */
+function canAccelerateScroll(target?: RefLike, offset?: ScrollOffsetValue) {
+  if (typeof window === 'undefined') return false;
+  return target
+    ? supportsViewTimeline() && hasViewTimelineRange(offset)
+    : supportsScrollTimeline() && !offset;
+}
+
+function makeAccelerateConfig(
+  axis: 'x' | 'y',
+  options: Omit<UseScrollOptions, 'container' | 'target'>,
+  container?: RefLike<HTMLElement>,
+  target?: RefLike<HTMLElement>,
+) {
+  return {
+    bind: bindAccelerate,
+    factory: (animation: AnimationPlaybackControls) => {
+      let cleanup: (() => void) | undefined;
+      // Refs may attach after the motion element mounts; wait for them
+      // rather than attaching to the page scroll.
+      const start = () => {
+        if (isRefPending(container) || isRefPending(target)) {
+          microtask.read(start);
+          return;
+        }
+        cleanup = scroll(
+          animation as never,
+          {
+            ...options,
+            axis,
+            container: container?.current || undefined,
+            target: target?.current || undefined,
+          } as never,
+        );
+      };
+      microtask.read(start);
+      return () => {
+        cancelMicrotask(start);
+        cleanup?.();
+      };
+    },
+    times: [0, 1],
+    keyframes: [0, 1],
+    ease: (v: number) => v,
+    duration: 1,
+  };
 }
 
 /**
@@ -356,16 +559,35 @@ export function useScroll(owner: Owner, options: UseScrollOptions = {}) {
     scrollY: motionValue(0),
     scrollXProgress: motionValue(0),
     scrollYProgress: motionValue(0),
+    /**
+     * The maximum scroll offset of each axis, so the distance from the end
+     * of the container is `scrollYLength.get() - scrollY.get()`.
+     */
     scrollXLength: motionValue(0),
     scrollYLength: motionValue(0),
   };
   const { container, target, ...rest } = options;
 
+  if (canAccelerateScroll(target, rest.offset)) {
+    values.scrollXProgress.accelerate = makeAccelerateConfig(
+      'x',
+      rest,
+      container,
+      target,
+    ) as never;
+    values.scrollYProgress.accelerate = makeAccelerateConfig(
+      'y',
+      rest,
+      container,
+      target,
+    ) as never;
+  }
+
   whenRefsReady(owner, [container, target], () =>
     scroll(
       (
         _progress: number,
-        { x, y }: { x: { current: number; progress: number; scrollLength: number }; y: { current: number; progress: number; scrollLength: number } },
+        { x, y }: { x: AxisScrollInfo; y: AxisScrollInfo },
       ) => {
         values.scrollX.set(x.current);
         values.scrollXProgress.set(x.progress);
@@ -383,6 +605,12 @@ export function useScroll(owner: Owner, options: UseScrollOptions = {}) {
   );
 
   return values;
+}
+
+interface AxisScrollInfo {
+  current: number;
+  progress: number;
+  scrollLength: number;
 }
 
 export interface UseInViewOptions {
@@ -412,30 +640,46 @@ export class InViewState {
  * inView = useInView(this, this.ref, { once: true });
  * ```
  */
-export function useInView(owner: Owner, ref: RefLike, options: UseInViewOptions = {}) {
+export function useInView(
+  owner: Owner,
+  ref: RefLike,
+  options: UseInViewOptions = {},
+) {
   const { root, margin, amount, once = false, initial = false } = options;
   const state = new InViewState(initial);
+  // Only write when the value changes, so templates don't re-render.
+  const setInView = (isInView: boolean) => {
+    if (state.isInView !== isInView) state.isInView = isInView;
+  };
+  // The element last observed (`undefined` before the first check).
+  let observed: Element | null | undefined;
 
-  whenRefsReady(owner, [ref, root], () => {
-    if (once && state.isInView) return;
-    state.isInView = initial;
-    return inView(
-      ref.current!,
-      () => {
-        state.isInView = true;
-        return once
-          ? undefined
-          : () => {
-              state.isInView = false;
-            };
-      },
-      {
-        root: root?.current ?? undefined,
-        margin: margin as never,
-        amount,
-      },
-    );
-  });
+  whenRefsReady(
+    owner,
+    [ref, root],
+    () => {
+      if (once && state.isInView) return;
+      return inView(
+        ref.current!,
+        () => {
+          setInView(true);
+          return once ? undefined : () => setInView(false);
+        },
+        {
+          root: root?.current ?? undefined,
+          margin: margin as never,
+          amount,
+        },
+      );
+    },
+    () => {
+      // Like framer-motion: when the observed element is removed or
+      // swapped for another, it's no longer known to be in view.
+      if (observed !== undefined && ref.current !== observed && !once)
+        setInView(false);
+      observed = ref.current;
+    },
+  );
 
   return state;
 }
@@ -459,16 +703,90 @@ export function useInView(owner: Owner, ref: RefLike, options: UseInViewOptions 
  */
 export function useAnimate<E extends Element = HTMLElement>(owner: Owner) {
   const scope = createRef<E>();
-  const reduceMotion = prefersReducedMotionNow();
-  const animate = createScopedAnimate({
-    scope: scope as never,
-    reduceMotion: reduceMotion || undefined,
-  } as never);
+  const scopedAnimate = createScopedAnimate({ scope: scope as never });
+  /**
+   * React reads `<MotionConfig>`'s `reducedMotion` and `skipAnimations`
+   * from context when the hook runs. Here the scope element finds its
+   * `<MotionConfig>` through the DOM, so read it when animating.
+   */
+  const animate = ((...args: unknown[]) => {
+    const config = scope.current
+      ? findBlock<MotionConfigValue>(scope.current, 'config')?.value
+      : undefined;
+    const reduceMotion =
+      config?.reducedMotion === 'always'
+        ? true
+        : config?.reducedMotion === 'never'
+          ? false
+          : prefersReducedMotionNow() || undefined;
+    const skipAnimations = config?.skipAnimations;
+    if (reduceMotion === undefined && skipAnimations === undefined) {
+      return (scopedAnimate as (...a: unknown[]) => unknown)(...args);
+    }
+    // Read by timelines created with this scope.
+    Object.assign(scope, { reduceMotion, skipAnimations });
+    const configured = createScopedAnimate({
+      scope: scope as never,
+      reduceMotion,
+      skipAnimations,
+    });
+    return (configured as (...a: unknown[]) => unknown)(...args);
+  }) as typeof scopedAnimate;
   registerDestructor(owner, () => {
     scope.animations.forEach((animation) => animation.stop());
     scope.animations.length = 0;
   });
   return [scope, animate] as const;
+}
+
+export class ScopeMotionState {
+  /** The active scope, for `run()` and `bind()` in event handlers. */
+  @tracked current: MotionScope | null = null;
+  /** @internal */
+  restartScope?: () => void;
+  /**
+   * Cancel the scope and run setup again (React's `deps` changing).
+   */
+  restart() {
+    this.restartScope?.();
+  }
+}
+
+/**
+ * Run `setup` in a `scopeMotion()` scope rooted at `ref`'s element, so
+ * selectors resolve inside it. The scope is cancelled when the owner is
+ * destroyed, the element changes or `restart()` is called, which stops
+ * everything started in it and restores inline styles.
+ *
+ * ```js
+ * ref = createRef();
+ * scope = useScopeMotion(this, this.ref, () => {
+ *   inView('li', (el) => animate(el, { opacity: 1 }));
+ * });
+ * ```
+ */
+export function useScopeMotion(
+  owner: Owner,
+  ref: RefLike | null | undefined,
+  setup: ScopeSetup,
+  options?: ScopeOptions,
+): ScopeMotionState {
+  const state = new ScopeMotionState();
+
+  state.restartScope = whenRefsReady(owner, ref ? [ref] : [], () => {
+    const current = scopeMotion(
+      ref?.current || (undefined as never),
+      setup,
+      options,
+    );
+    state.current = current;
+    return () => {
+      current.cancel();
+      if (state.current === current) state.current = null;
+    };
+  });
+
+  return state;
 }
 
 /**
@@ -482,7 +800,9 @@ export function animationControls(): LegacyAnimationControls {
     for (const key of [...labels].reverse()) {
       const variant = visualElement.getVariant(key);
       variant && setTarget(visualElement, variant as never);
-      visualElement.variantChildren?.forEach((child) => setVariants(child, labels));
+      visualElement.variantChildren?.forEach((child) =>
+        setVariants(child, labels),
+      );
     }
   };
 
@@ -495,9 +815,13 @@ export function animationControls(): LegacyAnimationControls {
       const animations: Promise<unknown>[] = [];
       subscribers.forEach((visualElement) => {
         animations.push(
-          animateVisualElement(visualElement, definition as AnimationDefinition, {
-            transitionOverride,
-          }),
+          animateVisualElement(
+            visualElement,
+            definition as AnimationDefinition,
+            {
+              transitionOverride,
+            },
+          ),
         );
       });
       return Promise.all(animations);
@@ -505,7 +829,8 @@ export function animationControls(): LegacyAnimationControls {
     set(definition) {
       subscribers.forEach((visualElement) => {
         if (Array.isArray(definition)) setVariants(visualElement, definition);
-        else if (typeof definition === 'string') setVariants(visualElement, [definition]);
+        else if (typeof definition === 'string')
+          setVariants(visualElement, [definition]);
         else setTarget(visualElement, definition as never);
       });
     },
@@ -553,7 +878,9 @@ export class DragControls {
   }
 
   start(event: PointerEvent, options?: DragControlOptions) {
-    this.componentControls.forEach((controls) => controls.start(event, options));
+    this.componentControls.forEach((controls) =>
+      controls.start(event, options),
+    );
   }
 
   cancel() {
@@ -592,7 +919,10 @@ export function useReducedMotion(owner?: Owner) {
     const query = window.matchMedia('(prefers-reduced-motion)');
     const listener = () => (state.current = query.matches);
     query.addEventListener('change', listener);
-    owner && registerDestructor(owner, () => query.removeEventListener('change', listener));
+    owner &&
+      registerDestructor(owner, () =>
+        query.removeEventListener('change', listener),
+      );
   }
   return state;
 }
@@ -608,7 +938,10 @@ class CycleState<T> {
   }
   /** Move to the next item, or jump to `index`. */
   cycle = (next?: number) => {
-    this.index = typeof next === 'number' ? next : wrap(0, this.items.length, this.index + 1);
+    this.index =
+      typeof next === 'number'
+        ? next
+        : wrap(0, this.items.length, this.index + 1);
   };
 }
 
