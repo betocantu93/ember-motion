@@ -30,6 +30,11 @@ export type {
   UsePresenceOptions,
   PresenceModifier,
 } from './-private/use-presence.ts';
+export { Reorder } from './components/reorder.ts';
+export { default as ReorderGroup } from './components/reorder-group.gts';
+export { default as ReorderItem } from './components/reorder-item.gts';
+export type { ReorderAxis } from './-private/reorder/types.ts';
+export { checkReorder } from './-private/reorder/check-reorder.ts';
 
 // Equivalents of Motion for React's hooks.
 export {
