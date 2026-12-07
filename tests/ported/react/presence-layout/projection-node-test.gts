@@ -184,7 +184,8 @@ module('ported | react | layout animation clocks', function (hooks) {
     a.toggle();
     b.toggle();
     await settled();
-    await wait(500);
+    // Wait on progress rather than wall-clock time, which a busy CPU skews.
+    await until(() => translateX('b') > -150);
     const animB = projectionOf(el('b'))!.currentAnimation as unknown as { parent?: unknown; state: string };
     const halfway = translateX('b');
     assert.true(halfway < -50 && halfway > -150, String(halfway));
@@ -197,6 +198,7 @@ module('ported | react | layout animation clocks', function (hooks) {
     const animA = projectionOf(el('a'))!.currentAnimation as unknown as { parent?: unknown };
     assert.notStrictEqual(animA.parent, animB.parent);
     assert.strictEqual(animB.state, 'running');
+    await until(() => translateX('b') > halfway);
     assert.true(translateX('b') > halfway);
 
     await until(() => completed.b === 1);
