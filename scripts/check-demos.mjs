@@ -4,6 +4,8 @@
  * Chrome, failing on any error. Optionally saves a screenshot of each.
  *
  *   node scripts/check-demos.mjs [--out dir] [--shots dir] [--filter prefix] [--wait ms]
+ *     [--interact file.mjs]  (exports async (page, name) => {}; throw to fail)
+ *     [--no-build x]
  */
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -63,6 +65,9 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const browser = await chromium.launch();
 const failures = [];
+const interact = args.interact
+  ? (await import(resolve(process.cwd(), args.interact))).default
+  : undefined;
 let names = [];
 
 try {
@@ -84,6 +89,13 @@ try {
     await page.waitForFunction(() => window.__ready);
     await page.evaluate((n) => window.__demos.mount(document.getElementById('host'), n), name);
     await page.waitForTimeout(wait);
+    if (interact) {
+      try {
+        await interact(page, name);
+      } catch (e) {
+        errors.push(`interaction: ${e.message}`);
+      }
+    }
     const empty = await page.evaluate(() => !document.getElementById('host').children.length);
     if (empty) errors.push('rendered nothing');
     if (args.shots) await page.screenshot({ path: join(args.shots, `${name.replaceAll('/', '__')}.png`) });

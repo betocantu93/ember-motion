@@ -6,8 +6,8 @@
  *   first, still before the browser paints.
  * - Layout animations need a measurement taken *before* the DOM changes
  *   (React's getSnapshotBeforeUpdate). At the start of every run loop that
- *   has layout elements mounted, a snapshot is scheduled into the `render`
- *   queue, ahead of Glimmer's re-render. After rendering, the projection tree
+ *   has layout elements mounted, a snapshot is scheduled into the `actions`
+ *   queue, which flushes ahead of Glimmer's re-render in `render`. After rendering, the projection tree
  *   is told the update is done, and animates whatever moved.
  */
 import { _backburner, schedule } from '@ember/runloop';
@@ -60,7 +60,9 @@ function runBeforeRender() {
 function onRunLoopBegin(instance: unknown) {
   if (!beforeRenderTasks.size || snapshotScheduledFor === instance) return;
   snapshotScheduledFor = instance;
-  schedule('render', runBeforeRender);
+  // Ember's own `begin` listener queues the re-render into `render` before
+  // this one runs, so measure in `actions`, which always flushes first.
+  schedule('actions', runBeforeRender);
 }
 
 /**
