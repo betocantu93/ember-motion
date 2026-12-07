@@ -1,0 +1,428 @@
+/**
+ * <DemoFrame> chrome + demo primitives
+ * ====================================
+ * The primitives below are meant for example content rendered inside a
+ * DemoFrame stage (`.demo-stage`). Wrap content in `.em-demo` to use them
+ * elsewhere (e.g. on the home page).
+ *
+ *   .box            100px rounded square, brand gradient
+ *   .box.sm         50px variant            (.box.lg = 140px)
+ *   .box.alt        amber variant           (.box.hot = flame, .box.ghost = outline)
+ *   .ball           64px circle             (.ball.sm = 32px)
+ *   .pill           capsule label, e.g. for tabs / toggles (.pill.active)
+ *   .card           raised surface, 240px wide by default
+ *   .stage-row      flex row, centered, 24px gap  (.stage-col = column)
+ *   .btn            small button            (.btn.primary)
+ *   .list           vertical list for stagger / reorder demos
+ *   .list-item      a row inside .list
+ *   .drag-area      dashed bounded region for drag constraints
+ *
+ * Everything is driven by custom properties so a demo can tweak one thing:
+ *   --demo-size, --demo-radius, --demo-gap
+ */
+
+/* ------------------------------------------------------------------ frame */
+
+.demo-frame {
+  --demo-dot: rgba(120, 90, 70, 0.22);
+  --demo-stage-bg: #fffefc;
+  --demo-surface: #ffffff;
+  margin: 28px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--vp-c-bg-elv);
+  box-shadow: var(--em-shadow);
+}
+
+.dark .demo-frame {
+  --demo-dot: rgba(255, 220, 200, 0.1);
+  --demo-stage-bg: #151211;
+  --demo-surface: #221d1b;
+  border-color: #2f2926;
+}
+
+.demo-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+
+.demo-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.demo-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--vp-c-default-1);
+}
+
+.demo-dots i:nth-child(1) { background: var(--em-amber); }
+.demo-dots i:nth-child(2) { background: var(--em-ember); }
+.demo-dots i:nth-child(3) { background: var(--em-flame); }
+
+.demo-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+
+.demo-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.demo-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+  transition: color 0.2s, background-color 0.2s, transform 0.4s var(--em-spring);
+}
+
+.demo-action:hover {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.demo-action:active {
+  transform: scale(0.94);
+}
+
+.demo-action:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 1px;
+}
+
+.demo-action[aria-pressed='false'] {
+  color: var(--vp-c-text-3);
+}
+
+.demo-action svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.demo-replay svg {
+  animation: demo-replay-spin 0.7s var(--em-spring);
+}
+
+@keyframes demo-replay-spin {
+  from { transform: rotate(-300deg); }
+  to { transform: rotate(0); }
+}
+
+.demo-stage {
+  position: relative;
+  display: flex;
+  background:
+    radial-gradient(circle at 1px 1px, var(--demo-dot) 1px, transparent 1.5px) -1px -1px / 20px 20px,
+    var(--demo-stage-bg);
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* soft vignette so content sits in a pool of light */
+.demo-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 70% at 50% 50%, transparent 40%, var(--demo-stage-bg) 130%);
+  opacity: 0.7;
+}
+
+.demo-stage-inner {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+}
+
+.demo-code {
+  border-top: 1px solid var(--vp-c-divider);
+  background: var(--vp-code-block-bg);
+}
+
+.vp-doc .demo-code div[class*='language-'] {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.vp-doc .demo-code .vp-code-group {
+  margin: 0;
+}
+
+.vp-doc .demo-code .vp-code-group .tabs {
+  margin: 0;
+  border-radius: 0;
+}
+
+.vp-doc .demo-code > :not(div):not(pre) {
+  margin: 12px 20px;
+}
+
+/* -------------------------------------------------------------- primitives */
+
+:is(.demo-stage, .em-demo) {
+  --demo-size: 100px;
+  --demo-radius: 22%;
+  --demo-gap: 24px;
+}
+
+:is(.demo-stage, .em-demo) .stage-row,
+:is(.demo-stage, .em-demo) .stage-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--demo-gap);
+  flex-wrap: wrap;
+}
+
+:is(.demo-stage, .em-demo) .stage-col {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+:is(.demo-stage, .em-demo) .box,
+:is(.demo-stage, .em-demo) .ball {
+  flex: none;
+  width: var(--demo-size);
+  height: var(--demo-size);
+  border-radius: var(--demo-radius);
+  background: var(--em-gradient);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.45) inset,
+    0 -1px 0 rgba(120, 20, 0, 0.18) inset,
+    0 12px 28px -10px rgba(var(--em-glow), 0.7);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  user-select: none;
+  touch-action: none;
+}
+
+:is(.demo-stage, .em-demo) .box.sm { --demo-size: 50px; --demo-radius: 26%; }
+:is(.demo-stage, .em-demo) .box.lg { --demo-size: 140px; }
+
+:is(.demo-stage, .em-demo) .box.alt,
+:is(.demo-stage, .em-demo) .ball.alt {
+  background: linear-gradient(135deg, #ffd66b, var(--em-amber) 55%, #ff8a1f);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 12px 28px -10px rgba(255, 178, 36, 0.7);
+}
+
+:is(.demo-stage, .em-demo) .box.hot,
+:is(.demo-stage, .em-demo) .ball.hot {
+  background: linear-gradient(135deg, #ff7a59, var(--em-flame) 60%, #d81b72);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 12px 28px -10px rgba(255, 46, 99, 0.7);
+}
+
+:is(.demo-stage, .em-demo) .box.ghost,
+:is(.demo-stage, .em-demo) .ball.ghost {
+  background: rgba(var(--em-glow), 0.08);
+  border: 1.5px dashed rgba(var(--em-glow), 0.5);
+  box-shadow: none;
+  color: var(--vp-c-brand-1);
+}
+
+:is(.demo-stage, .em-demo) .ball {
+  --demo-size: 64px;
+  --demo-radius: 50%;
+}
+
+:is(.demo-stage, .em-demo) .ball.sm { --demo-size: 32px; }
+
+:is(.demo-stage, .em-demo) .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  background: var(--demo-surface);
+  border: 1px solid var(--vp-c-divider);
+  box-shadow: 0 1px 2px rgba(60, 30, 10, 0.06);
+  white-space: nowrap;
+  user-select: none;
+}
+
+:is(.demo-stage, .em-demo) .pill.active {
+  color: #fff;
+  background: var(--em-gradient);
+  border-color: transparent;
+  box-shadow: 0 8px 18px -8px rgba(var(--em-glow), 0.8);
+}
+
+:is(.demo-stage, .em-demo) .card {
+  width: 240px;
+  max-width: 100%;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--demo-surface);
+  border: 1px solid var(--vp-c-divider);
+  box-shadow: var(--em-shadow);
+  color: var(--vp-c-text-1);
+}
+
+:is(.demo-stage, .em-demo) .card > :first-child { margin-top: 0; }
+:is(.demo-stage, .em-demo) .card > :last-child { margin-bottom: 0; }
+
+:is(.demo-stage, .em-demo) .card :is(h3, h4, p) {
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:is(.demo-stage, .em-demo) .card :is(h3, h4) {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+:is(.demo-stage, .em-demo) .card p {
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+}
+
+:is(.demo-stage, .em-demo) .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font: 600 13px/1 var(--vp-font-family-base);
+  color: var(--vp-c-text-1);
+  background: var(--demo-surface);
+  border: 1px solid var(--vp-c-border);
+  box-shadow: 0 1px 2px rgba(60, 30, 10, 0.08);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+
+:is(.demo-stage, .em-demo) .btn:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+:is(.demo-stage, .em-demo) .btn:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+:is(.demo-stage, .em-demo) .btn.primary {
+  color: #fff;
+  background: var(--em-ember);
+  background-image: linear-gradient(100deg, #ff7a1a, #ff5a1f 50%, #ff3d4f);
+  border-color: transparent;
+  box-shadow: 0 8px 18px -8px rgba(var(--em-glow), 0.8);
+}
+
+:is(.demo-stage, .em-demo) .btn.primary:hover {
+  color: #fff;
+  filter: brightness(1.06);
+}
+
+:is(.demo-stage, .em-demo) .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:is(.demo-stage, .em-demo) .list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 260px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+:is(.demo-stage, .em-demo) .list-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px 0 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--vp-c-text-1);
+  background: var(--demo-surface);
+  border: 1px solid var(--vp-c-divider);
+  box-shadow: 0 1px 2px rgba(60, 30, 10, 0.06);
+  user-select: none;
+}
+
+/* ember marker */
+:is(.demo-stage, .em-demo) .list-item::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--em-gradient);
+}
+
+:is(.demo-stage, .em-demo) .list-item + .list-item {
+  margin-top: 0;
+}
+
+:is(.demo-stage, .em-demo) .drag-area {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 320px);
+  height: 220px;
+  border-radius: 20px;
+  border: 1.5px dashed rgba(var(--em-glow), 0.45);
+  background: rgba(var(--em-glow), 0.05);
+}
+
+:is(.demo-stage, .em-demo) :is(.box, .ball, .list-item)[draggable],
+:is(.demo-stage, .em-demo) .drag-area :is(.box, .ball) {
+  cursor: grab;
+}
+
+:is(.demo-stage, .em-demo) .drag-area :is(.box, .ball):active {
+  cursor: grabbing;
+}
