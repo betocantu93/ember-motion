@@ -1,0 +1,1 @@
+{"version":3,"file":"scroll-range.d.ts","sourceRoot":"","sources":["../../src/-private/scroll-range.ts"],"names":[],"mappings":"AAAA;;;;;;;GAOG;AAEH,KAAK,IAAI,GAAG,MAAM,GAAG,MAAM,CAAC;AAC5B,KAAK,oBAAoB,GAAG,CAAC,MAAM,EAAE,MAAM,CAAC,CAAC;AAC7C,MAAM,MAAM,iBAAiB,GAAG,KAAK,CAEnC,IAAI,GAAG,oBAAoB,CAC5B,CAAC;AAmEF;;GAEG;AACH,wBAAgB,oBAAoB,CAAC,MAAM,GAAE,iBAAuB,GAAG,OAAO,CAM7E"}

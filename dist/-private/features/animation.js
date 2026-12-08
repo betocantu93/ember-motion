@@ -1,0 +1,46 @@
+import { Feature, createAnimationState, isAnimationControls } from 'motion-dom';
+
+/**
+ * Ported from framer-motion (https://github.com/motiondivision/motion), MIT License,
+ * Copyright (c) 2018 Framer B.V. Adapted for ember-motion.
+ */
+class AnimationFeature extends Feature {
+  unmountControls;
+
+  /**
+   * We dynamically generate the AnimationState manager as it contains a reference
+   * to the underlying animation library. We only want to load that if we load this,
+   * so people can optionally code split it out using the `m` component.
+   */
+  constructor(node) {
+    super(node);
+    node.animationState ||= createAnimationState(node);
+  }
+  updateAnimationControlsSubscription() {
+    const {
+      animate
+    } = this.node.getProps();
+    if (isAnimationControls(animate)) {
+      this.unmountControls = animate.subscribe(this.node);
+    }
+  }
+
+  /**
+   * Subscribe any provided AnimationControls to the component's VisualElement
+   */
+  mount() {
+    this.updateAnimationControlsSubscription();
+  }
+  update() {
+    if (this.node.getProps().animate !== this.node.prevProps?.animate) {
+      this.updateAnimationControlsSubscription();
+    }
+  }
+  unmount() {
+    this.node.animationState.reset();
+    this.unmountControls?.();
+  }
+}
+
+export { AnimationFeature };
+//# sourceMappingURL=animation.js.map

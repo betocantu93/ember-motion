@@ -1,0 +1,1 @@
+{"version":3,"file":"animation.d.ts","sourceRoot":"","sources":["../../../src/-private/features/animation.ts"],"names":[],"mappings":"AAAA;;;GAGG;AACH,OAAO,EAEL,OAAO,EAEP,KAAK,aAAa,EACnB,MAAM,YAAY,CAAC;AAEpB,qBAAa,gBAAiB,SAAQ,OAAO,CAAC,OAAO,CAAC;IACpD,eAAe,CAAC,EAAE,MAAM,IAAI,CAAC;IAE7B;;;;OAIG;gBACS,IAAI,EAAE,aAAa;IAK/B,mCAAmC;IAOnC;;OAEG;IACH,KAAK;IAIL,MAAM;IAMN,OAAO;CAIR"}
