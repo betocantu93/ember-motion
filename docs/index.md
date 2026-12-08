@@ -7,6 +7,9 @@ hero:
   name: ember-motion
   text: Production-grade animations for Ember
   tagline: Springs, gestures, layout and scroll animations as plain Glimmer components and modifiers. Declare where things should be, and let the engine work out how they get there.
+  image:
+    src: /hero.webp
+    alt: Live ember-motion examples from the docs - a glass tab bar, a liquid lens, a morphing menu, a 3D tilt card and liquid controls
   actions:
     - theme: brand
       text: Quick start
